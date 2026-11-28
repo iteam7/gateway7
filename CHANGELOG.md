@@ -31,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Generate draft test cases for the selected plugin and select its request or response phase for preview.
 - Keep early Chat responses bound to the selected model while live provider defaults change.
 - Release unused durable budget reservations when cancellation occurs before an upstream call.
 - Preserve the replacement credential and authenticated session when an operator rotates their own key.

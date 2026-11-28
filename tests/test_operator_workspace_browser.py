@@ -484,17 +484,17 @@ def test_draft_phone_chain_is_previewed_before_activation(workspace):
 
 def test_plugin_generator_suggestions_stay_editable(workspace, monkeypatch):
     async def synthetic_model(schema, instruction, content):
-        if content == "Mask a fictional contact number":
+        if content == "Mask a fictional email in the response":
             return schema.model_validate(
                 {
-                    "id": "phone",
-                    "label": "Mask phone",
-                    "template": "phone_mask",
-                    "phase": "request",
-                    "replacement": "[PHONE]",
+                    "id": "email",
+                    "label": "Mask email",
+                    "template": "email_mask",
+                    "phase": "response",
+                    "replacement": "[EMAIL]",
                 }
             )
-        assert content == "phone_mask"
+        assert content in {"email_mask", "phone_mask"}
         return schema.model_validate(
             {"positive": "alone", "negative": "ordinary", "boundary": "adjacent"}
         )
@@ -506,18 +506,21 @@ def test_plugin_generator_suggestions_stay_editable(workspace, monkeypatch):
     login(workspace)
     panel = page.locator("#plugin-workspace")
     panel.locator("summary").click()
-    page.locator("#draft-description").fill("Mask a fictional contact number")
+    page.locator("#draft-description").fill("Mask a fictional email in the response")
     panel.get_by_role("button", name="Generate editable plugin").click()
-    expect(page.locator("#draft-id")).to_have_value("phone")
+    expect(page.locator("#draft-id")).to_have_value("email")
     page.locator("#draft-label").fill("Edited generated plugin")
     panel.get_by_role("button", name="Add to draft").click()
-    expect(panel.get_by_role("cell", name="Edited generated plugin (phone)")).to_be_visible()
+    expect(panel.get_by_role("cell", name="Edited generated plugin (email)")).to_be_visible()
     panel.get_by_role("button", name="Generate test cases").click()
     sample = panel.get_by_label("positive input")
-    expect(sample).to_have_value("+7 000 000-00-00")
-    sample.fill("Synthetic: +7 000 000-00-00")
+    expect(sample).to_have_value("sample@example.invalid")
+    expect(panel.get_by_label("Generate cases for")).to_have_value("email")
+    sample.fill("Synthetic: sample@example.invalid")
+    expect(sample).to_have_value("Synthetic: sample@example.invalid")
+    expect(panel.get_by_label("Test phase")).to_have_value("response")
     panel.get_by_role("button", name="Test draft chain").click()
-    expect(panel.get_by_role("cell", name="Synthetic: [PHONE]", exact=True).first).to_be_visible()
+    expect(panel.get_by_role("cell", name="Synthetic: [EMAIL]", exact=True).first).to_be_visible()
     expect(panel.get_by_role("button", name="Activate saved chain")).to_be_disabled()
     assert workspace.calls == []
     assert workspace.errors == []
