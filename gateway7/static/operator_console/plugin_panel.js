@@ -142,6 +142,7 @@ export function pluginPanel(context) {
     if (editing === null) items.push({ spec, enabled: true });
     else items.find((item) => item.spec.id === editing).spec = spec;
     resetEditor();
+    refreshFixtureTargets(spec.id);
     changed();
   });
   const description = field("Describe a plugin using synthetic details only", {
@@ -159,19 +160,41 @@ export function pluginPanel(context) {
       fillEditor(result.spec, false);
     }, true),
   );
+  const fixtureTarget = field("Generate cases for", {
+    options: [["", "Current editor"]],
+  });
+  function refreshFixtureTargets(preferred = fixtureTarget.input.value) {
+    const editor = node("option", "Current editor");
+    editor.value = "";
+    fixtureTarget.input.replaceChildren(
+      editor,
+      ...items.map(({ spec }) => {
+        const option = node("option", spec.label + " (" + spec.id + ")");
+        option.value = spec.id;
+        return option;
+      }),
+    );
+    fixtureTarget.input.value = items.some(({ spec }) => spec.id === preferred)
+      ? preferred
+      : "";
+  }
   const generateCases = button("Generate test cases", () =>
     run(async () => {
+      const target = items.find(
+        ({ spec }) => spec.id === fixtureTarget.input.value,
+      )?.spec;
+      const selectedTemplate = target?.template ?? template.input.value;
+      const selectedPhase = target?.phase ?? phase.input.value;
+      const term = (target?.terms ?? lines(terms.input.value))[0];
       const result = await context.request("./policy-draft/generate-cases", {
         method: "POST",
         revision,
         body: {
-          template: template.input.value,
-          ...(template.input.value.startsWith("literal_") &&
-          lines(terms.input.value)[0]
-            ? { term: lines(terms.input.value)[0] }
-            : {}),
+          template: selectedTemplate,
+          ...(selectedTemplate.startsWith("literal_") && term ? { term } : {}),
         },
       });
+      if (selectedPhase !== "both") testPhase.input.value = selectedPhase;
       setCases(result.cases);
     }, true),
   );
@@ -180,6 +203,7 @@ export function pluginPanel(context) {
     node("summary", "Generate with a configured local model"),
     description.root,
     generate,
+    fixtureTarget.root,
     generateCases,
   );
   const testPhase = field("Test phase", {
@@ -416,6 +440,7 @@ export function pluginPanel(context) {
         }),
         button("Remove", () => {
           items.splice(index, 1);
+          refreshFixtureTargets();
           if (editing === item.spec.id) resetEditor();
           changed();
         }),
@@ -449,6 +474,8 @@ export function pluginPanel(context) {
   }
   function apply(document) {
     items = document.items;
+    if (revision === null) refreshFixtureTargets(items.at(-1)?.spec.id);
+    else refreshFixtureTargets();
     configured = document.configured;
     deploymentDisabled = document.deployment_disabled ?? [];
     managedChain = document.managed_chain ?? [];
@@ -508,6 +535,7 @@ export function pluginPanel(context) {
       dirty = false;
       revision = null;
       items = [];
+      refreshFixtureTargets();
       configured = [];
       deploymentDisabled = [];
       isActive = false;
