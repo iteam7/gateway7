@@ -1248,8 +1248,17 @@ async def test_native_repeated_cancellation_waits_for_one_owned_close_and_restor
 @pytest.mark.parametrize("mode", ["json", "sse"])
 @pytest.mark.parametrize(
     "usage",
-    [USAGE, {"input_tokens": 19}, {"output_tokens_details": {"reasoning_tokens": 5}}],
-    ids=["full", "partial", "details-only"],
+    [
+        USAGE,
+        {"input_tokens": 19},
+        {"output_tokens_details": {"reasoning_tokens": 5}},
+        {
+            "input_tokens_details": {
+                "cache_write_tokens_details": {"ttl_12h_tokens": 0, "ttl_30m_tokens": None}
+            },
+        },
+    ],
+    ids=["full", "partial", "reasoning-only", "cache-write-only"],
 )
 async def test_native_failed_terminal_retains_the_full_source_usage_not_an_accounting_projection(
     mode, usage
@@ -1262,6 +1271,8 @@ async def test_native_failed_terminal_retains_the_full_source_usage_not_an_accou
             await complete(provider, request(), mode)
     assert caught.value.reason is ProviderErrorReason.UNAVAILABLE
     assert caught.value.responses_usage.wire_dict() == usage
+    accounting = {name: usage[name] for name in ("input_tokens", "output_tokens") if name in usage}
+    assert caught.value.usage == (accounting or None)
 
 
 @pytest.mark.parametrize(
@@ -1518,7 +1529,9 @@ async def test_native_typed_interleaving_stays_in_source_order_and_encoder_holds
 
 
 @pytest.mark.parametrize("delivery", ["json", "sse", "on_text", "on_text_delta"])
-@pytest.mark.parametrize("alias", ["gpt-4.1-mini", "ft:synthetic/account:model/" + "x" * 160, "é" * 512])
+@pytest.mark.parametrize(
+    "alias", ["gpt-4.1-mini", "ft:synthetic/account:model/" + "x" * 160, "é" * 512]
+)
 async def test_native_outbound_alias_keeps_consistent_dated_provider_identity(delivery, alias):
     reported = "gpt-4.1-mini-2025-04-14"
     final = response(message("Synthetic alias result"), model=reported)

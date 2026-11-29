@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 from types import ModuleType
 
 import pytest
@@ -15,7 +16,14 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from gateway7.app import create_app
-from gateway7.config import GatewayConfig, LimitsConfig, ProviderConfig, load_config, provider_key
+from gateway7.config import (
+    MAX_REQUEST_BODY_BYTES,
+    GatewayConfig,
+    LimitsConfig,
+    ProviderConfig,
+    load_config,
+    provider_key,
+)
 from gateway7.errors import GatewayError, StartupError
 from gateway7.loader import load_plugins, start_plugins
 from gateway7.models import ChatRequest, ChatResponse, Message, ToolCall, ToolDefinition
@@ -103,6 +111,17 @@ def test_config_is_strict_and_redacts_validation(tmp_path):
         with pytest.raises(StartupError) as error:
             load_config(path)
         assert SECRET not in str(error.value)
+
+
+def test_http_body_default_matches_shipped_profiles_and_schema():
+    limit = 10_485_760
+    field = LimitsConfig.model_json_schema()["properties"]["max_body_bytes"]
+    assert field["default"] == field["maximum"] == LimitsConfig().max_body_bytes == limit
+    assert LimitsConfig(max_body_bytes=128).max_body_bytes == 128
+    with pytest.raises(ValidationError):
+        LimitsConfig(max_body_bytes=limit + 1)
+    for path in (Path(__file__).resolve().parents[1] / "config").glob("*.yaml"):
+        assert load_config(path).limits.max_body_bytes == limit, path.name
 
 
 @pytest.mark.parametrize("models", [None, [], ["model-a"]])
@@ -707,6 +726,166 @@ def test_http_schema_body_limit_and_safe_errors(monkeypatch, tmp_path, caplog):
         assert oversized.status_code == 413 and SECRET not in oversized.text
     assert len(provider.calls) == 1 and provider.closed
     assert SECRET not in caplog.text
+
+
+def test_http_body_default_covers_declared_and_observed_bytes(monkeypatch):
+    monkeypatch.setenv("GATEWAY7_TEST_KEY", SECRET)
+    provider = FakeProvider()
+    monkeypatch.setattr(app_module, "build_provider", lambda *_: provider)
+    request = b'{"messages":[{"role":"user","content":"synthetic"}]}'
+    padding = b" " * (MAX_REQUEST_BODY_BYTES - len(request))
+    json_headers = {"content-type": "application/json"}
+    with TestClient(create_app(config=configuration())) as client:
+        for content in (request + padding, iter([request, padding])):
+            assert client.post("/chat", content=content, headers=json_headers).status_code == 200
+        for headers in (json_headers, {**json_headers, "content-length": "5"}):
+            response = client.post("/chat", content=iter([request, padding, b" "]), headers=headers)
+            assert response.status_code == 413
+            assert response.json()["error"]["code"] == "body_too_large"
+        response = client.post("/chat", content=request + padding + b" ", headers=json_headers)
+        assert response.status_code == 413
+    assert len(provider.calls) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "finish", ["disconnect", "cancel", "receive_error", "timeout", "response", "cancel_response"]
+)
+async def test_http_body_capacity_recovers_after_request_finishes(monkeypatch, finish):
+    monkeypatch.setenv("GATEWAY7_TEST_KEY", SECRET)
+    monkeypatch.setattr(app_module, "build_provider", lambda *_: FakeProvider())
+    monkeypatch.setattr(app_module, "_PUBLIC_REQUEST_BUFFER_BUDGET_BYTES", 12)
+    limits = {"max_body_bytes": 10, "request_timeout_seconds": 0.5 if finish == "timeout" else 5}
+    owner = create_app(config=configuration(limits=limits))
+    held, resume = asyncio.Event(), asyncio.Event()
+    holding_response = finish in {"response", "cancel_response"}
+
+    async def downstream(scope, receive, send):
+        assert (await receive())["type"] == "http.request"
+        if scope["path"] == "/held":
+            held.set()
+            await resume.wait()
+        await send({"type": "http.response.start", "status": 200})
+        await send({"type": "http.response.body"})
+
+    boundary = app_module.GatewayBoundaryMiddleware(downstream, owner)
+
+    async def run(path, *chunks):
+        sent = []
+        events = iter(enumerate(chunks, start=1))
+
+        async def receive():
+            event = next(events, None)
+            if event is not None:
+                index, value = event
+                return {
+                    "type": "http.request",
+                    "body": value,
+                    "more_body": index < len(chunks) or path == "/held" and not holding_response,
+                }
+            held.set()
+            await resume.wait()
+            if finish == "receive_error":
+                raise OSError("fixture")
+            return {"type": "http.disconnect"}
+
+        async def send(event):
+            sent.append(event)
+
+        await boundary(
+            {"type": "http", "path": path, "method": "POST", "headers": []}, receive, send
+        )
+        return sent[0]["status"] if sent else None
+
+    async with owner.router.lifespan_context(owner):
+        task = asyncio.create_task(run("/held", b"0" * 6))
+        try:
+            await asyncio.wait_for(held.wait(), 1)
+            assert await run("/new", b"0" * 5, b"0" * 6) == 413  # Final frame also exceeds capacity.
+            assert await run("/new", b"0" * 7) == 503  # Cannot reserve the received chunk.
+            assert await run("/new", b"0" * 4) == 503  # Cannot reserve the overlapping copy.
+            assert await run("/new", b"0" * 3) == 200  # Smaller work still fits.
+            if finish in {"cancel", "cancel_response"}:
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+            else:
+                if finish != "timeout":
+                    resume.set()
+                expected = {"disconnect": None, "receive_error": 500, "response": 200, "timeout": 504}
+                assert await asyncio.wait_for(task, 2) == expected[finish]
+            assert await run("/new", b"0" * 2, b"0" * 4) == 200
+        finally:
+            resume.set()
+            if not task.done():
+                await task
+
+
+@pytest.mark.asyncio
+async def test_public_body_pool_stays_separate_and_rejection_releases_before_accounting(monkeypatch):
+    token = "synthetic-body-test-client-key-51"
+    monkeypatch.setenv("GATEWAY7_TEST_KEY", SECRET)
+    monkeypatch.setenv("GATEWAY7_BODY_TEST_TOKEN", token)
+    monkeypatch.setattr(app_module, "build_provider", lambda *_: FakeProvider())
+    monkeypatch.setattr(app_module, "_REQUEST_BUFFER_BUDGET_BYTES", 40)
+    monkeypatch.setattr(app_module, "_PUBLIC_REQUEST_BUFFER_BUDGET_BYTES", 20)
+    data = configuration(limits={"max_body_bytes": 10}).model_dump()
+    data["auth"] = {
+        "enabled": True,
+        "clients": {"test": {"token_env": "GATEWAY7_BODY_TEST_TOKEN"}},
+    }
+    owner = create_app(config=GatewayConfig.model_validate(data))
+    public_held, finish_public = asyncio.Event(), asyncio.Event()
+    accounting_held, finish_accounting = asyncio.Event(), asyncio.Event()
+
+    class Accounting:
+        async def record_http(self, *, outcome, **_):
+            if outcome == "body_too_large":
+                accounting_held.set()
+                await finish_accounting.wait()
+
+    async def downstream(scope, receive, send):
+        assert await receive() == {
+            "type": "http.request",
+            "body": b"x" * 10,
+            "more_body": False,
+        }
+        if scope["path"] == "/unknown":
+            public_held.set()
+            await finish_public.wait()
+        await send({"type": "http.response.start", "status": 200})
+        await send({"type": "http.response.body"})
+
+    boundary = app_module.GatewayBoundaryMiddleware(downstream, owner)
+
+    async def run(path, *sizes):
+        sent = []
+        events = iter(enumerate(sizes, start=1))
+
+        async def receive():
+            index, size = next(events)
+            return {"type": "http.request", "body": b"x" * size, "more_body": index < len(sizes)}
+
+        async def send(event):
+            sent.append(event)
+
+        headers = [(b"authorization", ("Bearer " + token).encode())] if path == "/chat" else []
+        await boundary({"type": "http", "path": path, "method": "POST", "headers": headers}, receive, send)
+        return sent[0]["status"]
+
+    async with owner.router.lifespan_context(owner):
+        monkeypatch.setattr(owner.state, "accounting", Accounting())
+        public = asyncio.create_task(run("/unknown", 4, 6))
+        oversized = asyncio.create_task(run("/chat", 9, 2))
+        try:
+            await asyncio.wait_for(public_held.wait(), 1)
+            await asyncio.wait_for(accounting_held.wait(), 1)
+            assert await run("/other-public", 4, 6) == 503
+            assert await run("/chat", 4, 6) == 200
+        finally:
+            finish_accounting.set()
+            finish_public.set()
+            assert await asyncio.gather(public, oversized) == [200, 413]
 
 
 def test_http_disconnect_cancels_hook_before_provider(monkeypatch, tmp_path):

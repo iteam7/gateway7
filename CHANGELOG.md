@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- An operator plugin workspace for editing, previewing and explicitly activating draft chains, with optional local-model suggestions and editable synthetic cases.
+
 - Password sign-in for administrator-created operator accounts, durable revocable browser sessions, a seven-day remembered-login option and a task-focused administration sidebar.
 - No-code literal guard/redaction and email/phone masking policies with bounded plain-text preview and live global or per-client assignments that retain the configured middleware baseline.
 - Named expiring application keys and administrator/viewer operator credentials, searchable user metadata and defaults, revision-checked edits and attributable audit history.
@@ -19,9 +21,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - One-command loopback plugin development with owned synthetic HTTP services, scrubbed credentials, automatic ports and cross-platform cleanup; installed-wheel authoring checks cover Linux and Windows on Python 3.11–3.13.
 - Opt-in durable user administration in the operator console: create, edit, suspend and delete accounts, issue or revoke one-time client tokens, and apply model access, limits and additional middleware without restarting.
 - PostgreSQL-backed administration through a health-checked Compose service and durable volume, with explicit local SQLite storage retained as an alternative.
+- An opt-in OpenCode V2 Responses profile and [local managed PostgreSQL workflow](docs/setup.md#local-managed-postgresql-and-opencode).
 
 ### Changed
 
+- Raise the default Gateway7 request-body cap to 10 MiB and bound the shared ingress payload buffer to 64 MiB per worker; explicitly configured lower body caps still apply.
 - Run the Python checks and installed-wheel smoke tests on both Ubuntu and Windows.
 - Managed writes now require the current `If-Match` revision, and new usage reports use precise UTC `[start, end)` intervals; historical daily totals retain their original precision.
 - Prometheus token totals preserve independently known input and output counts when the other direction is unavailable.
@@ -29,6 +33,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Accept native Responses function-call delta padding and cache-write token details without replaying padding or changing token accounting.
+- Generate draft test cases for the selected plugin and select its request or response phase for preview.
 - Keep early Chat responses bound to the selected model while live provider defaults change.
 - Release unused durable budget reservations when cancellation occurs before an upstream call.
 - Preserve the replacement credential and authenticated session when an operator rotates their own key.

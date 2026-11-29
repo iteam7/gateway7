@@ -806,9 +806,19 @@ class ResponsesCreateRequest(ResponsesRequest):
         return ResponsesRequest.model_validate(values, context={"consent": consent})
 
 
+class CacheWriteTokensDetails(ResponsesModel):
+    ttl_12h_tokens: Count | None = None
+    ttl_30m_tokens: Count | None = None
+
+
 class InputTokensDetails(ResponsesModel):
     cached_tokens: Count | None = None
     cache_write_tokens: Count | None = None
+    cache_write_tokens_details: CacheWriteTokensDetails | None = None
+
+    def _cache_write_counts(self) -> tuple[int | None, int | None]:
+        detail = self.cache_write_tokens_details
+        return (None, None) if detail is None else (detail.ttl_12h_tokens, detail.ttl_30m_tokens)
 
 
 class OutputTokensDetails(ResponsesModel):
@@ -823,6 +833,16 @@ class ResponsesUsage(ResponsesModel):
     total_tokens: Count | None = None
     input_tokens_details: InputTokensDetails | None = None
     output_tokens_details: OutputTokensDetails | None = None
+
+    @property
+    def has_reported_counts(self) -> bool:
+        counts = [self.input_tokens, self.output_tokens, self.total_tokens]
+        if (detail := self.input_tokens_details) is not None:
+            counts.extend((detail.cached_tokens, detail.cache_write_tokens))
+            counts.extend(detail._cache_write_counts())
+        if self.output_tokens_details is not None:
+            counts.append(self.output_tokens_details.reasoning_tokens)
+        return any(count is not None for count in counts)
 
     @model_validator(mode="after")
     def truthful_counts(self) -> ResponsesUsage:
@@ -857,6 +877,19 @@ class ResponsesUsage(ResponsesModel):
             count = self.output_tokens_details.reasoning_tokens
             if count is not None and count > self.output_tokens:
                 raise ValueError("Reasoning usage exceeds its aggregate")
+        if (detail := self.input_tokens_details) is not None:
+            ttl_12h, ttl_30m = detail._cache_write_counts()
+            bucket_sum = (ttl_12h or 0) + (ttl_30m or 0)
+            for aggregate in (detail.cache_write_tokens, self.input_tokens, self.total_tokens):
+                if aggregate is not None and bucket_sum > aggregate:
+                    raise ValueError("Cache-write usage detail exceeds its aggregate")
+            if (
+                ttl_12h is not None
+                and ttl_30m is not None
+                and detail.cache_write_tokens is not None
+                and bucket_sum != detail.cache_write_tokens
+            ):
+                raise ValueError("Reported cache-write usage is inconsistent")
         return self
 
 
@@ -924,19 +957,7 @@ class ResponsesResponse(ResponsesResponseEchoes):
     @field_validator("usage")
     @classmethod
     def unknown_usage(cls, value: ResponsesUsage | None) -> ResponsesUsage | None:
-        if value is None:
-            return None
-        counts = [value.input_tokens, value.output_tokens, value.total_tokens]
-        if value.input_tokens_details is not None:
-            counts.extend(
-                [
-                    value.input_tokens_details.cached_tokens,
-                    value.input_tokens_details.cache_write_tokens,
-                ]
-            )
-        if value.output_tokens_details is not None:
-            counts.append(value.output_tokens_details.reasoning_tokens)
-        return value if any(count is not None for count in counts) else None
+        return value if value is not None and value.has_reported_counts else None
 
     @field_validator("store", "background")
     @classmethod

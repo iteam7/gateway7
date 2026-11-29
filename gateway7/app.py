@@ -30,7 +30,13 @@ from gateway7 import __version__
 from gateway7.analytics import Analytics
 from gateway7.admin_runtime import ClientPolicy, CreateClient
 from gateway7.client_policies import build_client_pipelines
-from gateway7.config import GatewayConfig, load_config, provider_key, validate_provider_model
+from gateway7.config import (
+    MAX_REQUEST_BODY_BYTES,
+    GatewayConfig,
+    load_config,
+    provider_key,
+    validate_provider_model,
+)
 from gateway7.auth import AccessControl
 from gateway7.errors import GatewayError, ProviderError, StartupError
 from gateway7.loader import complete_cleanup, load_plugins, start_plugins, stop_plugins
@@ -48,6 +54,8 @@ from gateway7.identity_admin import (
     OperatorUpdate,
 )
 from gateway7.operator_sessions import COOKIE_NAME, OperatorSessions, PasswordRequest, SessionLogin
+from gateway7.policy_generation import register_generation
+from gateway7.plugin_draft import ChainDraft, ChainPreview, DraftAdmin, load_active_plugins
 from gateway7.policy_admin import (
     PolicyAdmin,
     PolicyAssignments,
@@ -84,6 +92,8 @@ from gateway7.usage import OperatorAccess, PersistentUsageLedger, UsageLedger
 
 logger = logging.getLogger("gateway7")
 _TIMEOUT_RESPONSE_GRACE_SECONDS = 0.1
+_REQUEST_BUFFER_BUDGET_BYTES = 64 * 1024 * 1024
+_PUBLIC_REQUEST_BUFFER_BUDGET_BYTES = 2 * MAX_REQUEST_BODY_BYTES
 _OPERATOR_HEADERS: ContextVar[list[tuple[bytes, bytes]]] = ContextVar(
     "gateway7_operator_headers", default=[]
 )
@@ -313,6 +323,19 @@ class GatewayBoundaryMiddleware:
     def __init__(self, app: ASGIApp, owner: FastAPI) -> None:
         self.app = app
         self.owner = owner
+        self._buffered_bytes = {False: 0, True: 0}
+
+    def _reserve(self, size: int, authenticated: bool) -> bool:
+        # Public requests cannot compete for the authenticated share of the worker budget.
+        budget = (
+            _REQUEST_BUFFER_BUDGET_BYTES - _PUBLIC_REQUEST_BUFFER_BUDGET_BYTES
+            if authenticated
+            else _PUBLIC_REQUEST_BUFFER_BUDGET_BYTES
+        )
+        if size > budget - self._buffered_bytes[authenticated]:
+            return False
+        self._buffered_bytes[authenticated] += size
+        return True
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -342,6 +365,17 @@ class GatewayBoundaryMiddleware:
         analytics = self.owner.state.analytics
         analytics.started(request_id=request_id, route=route)
         metrics.http_in_flight.inc()
+        authenticated = False
+        reserved = 0
+        body = bytearray()
+        buffered_body = b""
+
+        def release_body() -> None:
+            nonlocal reserved, buffered_body
+            body.clear()
+            buffered_body = b""
+            self._buffered_bytes[authenticated] -= reserved
+            reserved = 0
 
         async def safe_send(message: ASGIMessage) -> None:
             nonlocal response_started, response_completed, status_code
@@ -371,6 +405,7 @@ class GatewayBoundaryMiddleware:
 
         async def fail(code: str) -> None:
             nonlocal error_code
+            release_body()
             error_code = code
             scope["state"]["http_outcome"] = code
             await _error_response(code, request_id, openai=_openai_path(scope.get("path", "")))(
@@ -417,6 +452,7 @@ class GatewayBoundaryMiddleware:
                     elif not _public_operator_path(scope.get("path", "")):
                         actor = await _authenticate_operator(self.owner, scope)
                         scope["state"]["operator"] = actor
+                        authenticated = True
                     elif not access.enabled:
                         raise GatewayError("not_found")
                     mutation_path = scope.get("path", "")
@@ -449,9 +485,9 @@ class GatewayBoundaryMiddleware:
                     return
             if route in ("chat", "openai_chat", "openai_responses", "models"):
                 try:
-                    scope["state"]["principal"] = self.owner.state.access.authenticate(
-                        scope.get("headers", [])
-                    )
+                    principal = self.owner.state.access.authenticate(scope.get("headers", []))
+                    scope["state"]["principal"] = principal
+                    authenticated = principal.client_id is not None
                 except GatewayError as error:
                     await fail(error.code)
                     return
@@ -490,27 +526,48 @@ class GatewayBoundaryMiddleware:
                 if content_length > limits.max_body_bytes:
                     await fail("body_too_large")
                     return
-            body = bytearray()
             async with asyncio.timeout_at(deadline):
                 while True:
                     message = await receive()
                     if message["type"] == "http.disconnect":
+                        del message
                         scope["state"]["http_outcome"] = "cancelled"
                         return
                     chunk = message.get("body", b"")
-                    if len(body) + len(chunk) > limits.max_body_bytes:
+                    more_body = message.get("more_body", False)
+                    del message
+                    size = len(chunk)
+                    if len(body) + size > limits.max_body_bytes:
+                        del chunk
                         await fail("body_too_large")
                         return
-                    body.extend(chunk)
-                    if not message.get("more_body", False):
+                    if not self._reserve(size, authenticated):
+                        del chunk
+                        await fail("overloaded")
+                        return
+                    reserved += size
+                    try:
+                        body.extend(chunk)
+                    finally:
+                        del chunk
+                    if not more_body:
                         break
+            # The replay copy and accumulator coexist during conversion.
+            if not self._reserve(len(body), authenticated):
+                await fail("overloaded")
+                return
+            reserved += len(body)
+            buffered_body = bytes(body)
+            body.clear()
+            self._buffered_bytes[authenticated] -= len(buffered_body)
+            reserved -= len(buffered_body)
             delivered = False
 
             async def replay_receive() -> ASGIMessage:
                 nonlocal delivered
                 if not delivered:
                     delivered = True
-                    return {"type": "http.request", "body": bytes(body), "more_body": False}
+                    return {"type": "http.request", "body": buffered_body, "more_body": False}
                 return await receive()
 
             await self.app(scope, replay_receive, safe_send)
@@ -528,6 +585,7 @@ class GatewayBoundaryMiddleware:
             if not response_started:
                 await fail("internal_error")
         finally:
+            release_body()
             lease = scope["state"].pop("admission_lease", None)
             if lease is not None:
                 self.owner.state.admission.release_delivery(lease)
@@ -1296,6 +1354,7 @@ def create_app(
             active_config, key = restore_provider_config(
                 active_config, app.state.control, clients=clients
             )
+            app.state.plugin_base_config = active_config
             active_config = restore_policy_config(active_config, app.state.control)
             validate_provider_credential(active_config, key, app.state.control, token_digests)
             app.state.provider_aliases = get_provider_aliases(app.state.control)
@@ -1310,7 +1369,12 @@ def create_app(
         access = AccessControl(active_config, token_digests=token_digests)
         operator_access = OperatorAccess(active_config, token_digests=token_digests)
         validated_transport = validate_transport_config(active_config.provider.transport)
-        plugins = load_plugins(active_config)
+        plugins = (
+            load_active_plugins(active_config, app.state.plugin_base_config)
+            if active_config.auth.management_enabled
+            and "plugin_active" in app.state.control["data"]
+            else load_plugins(active_config)
+        )
         transport = create_transport(validated_transport)
         try:
             if transport is None:
@@ -1680,6 +1744,24 @@ def create_app(
             request, IdentityAdmin(app.state).reset_password, operator_id, payload
         )
 
+    @app.get("/operator/plugin-draft", include_in_schema=False)
+    async def operator_plugin_draft():
+        require_accounting()
+        return await _domain(DraftAdmin(app.state).draft())
+
+    @app.put("/operator/plugin-draft", include_in_schema=False)
+    async def operator_save_plugin_draft(payload: ChainDraft, request: Request):
+        return await identity_change(request, DraftAdmin(app.state).save_draft, payload)
+
+    @app.post("/operator/plugin-draft/preview", include_in_schema=False)
+    async def operator_preview_plugin_draft(payload: ChainPreview):
+        require_accounting()
+        return DraftAdmin(app.state).simulate(payload)
+
+    @app.post("/operator/plugin-draft/activate", include_in_schema=False)
+    async def operator_activate_plugin_draft(request: Request):
+        return await identity_change(request, DraftAdmin(app.state).activate)
+
     @app.get("/operator/policies", include_in_schema=False)
     async def operator_policies():
         require_accounting()
@@ -1706,6 +1788,8 @@ def create_app(
     async def operator_policy_preview(payload: PolicyPreview):
         require_accounting()
         return PolicyAdmin.preview(payload)
+
+    register_generation(app, require_accounting)
 
     @app.get("/operator/usage", include_in_schema=False)
     async def operator_usage(

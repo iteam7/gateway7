@@ -10,12 +10,13 @@ import os
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import ValidationError
 
+from gateway7.config import MAX_REQUEST_BODY_BYTES
 from gateway7.models import ChatRequest
 
 
 ANSWER = "pong — deterministic upstream"
 USAGE = {"input_tokens": 12, "output_tokens": 4}
-MAX_BODY_BYTES = 65_536
+MAX_RECORDED_BODY_BYTES = 65_536
 
 
 @asynccontextmanager
@@ -52,9 +53,9 @@ async def chat(request: Request):
         raise HTTPException(status_code=401, detail="Demo key rejected")
     body = bytearray()
     async for chunk in request.stream():
-        body.extend(chunk)
-        if len(body) > MAX_BODY_BYTES:
+        if len(body) + len(chunk) > MAX_REQUEST_BODY_BYTES:
             raise HTTPException(status_code=413, detail="Demo body too large")
+        body.extend(chunk)
     try:
         parsed = ChatRequest.model_validate(json.loads(body))
     except (ValueError, ValidationError):
@@ -63,10 +64,12 @@ async def chat(request: Request):
         messages=parsed.messages, max_tokens=parsed.max_tokens
     ):
         raise HTTPException(status_code=400, detail="Demo provider supports text-only requests")
-    recorded = {
-        "messages": [{"role": item.role, "content": item.content} for item in parsed.messages],
-        "max_tokens": parsed.max_tokens,
-    }
+    recorded = None
+    if len(body) <= MAX_RECORDED_BODY_BYTES:
+        recorded = {
+            "messages": [{"role": item.role, "content": item.content} for item in parsed.messages],
+            "max_tokens": parsed.max_tokens,
+        }
     request.app.state.requests.append({"body": recorded, "key_accepted": True})
     # Bound the diagnostic store; all demo inputs must be synthetic.
     del request.app.state.requests[:-100]
