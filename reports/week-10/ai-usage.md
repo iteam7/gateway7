@@ -65,9 +65,12 @@ TODO
 - Tool: OpenAI Codex in ChatGPT Work Mode with the GitHub connector and local Git.
 - Work: Compared the open issue and assignee lists against documented Responsible assignments, checked dependencies and reviewed existing pull requests.
   Reconciled the Codex disclosure in this pull request with the OpenCode disclosure already on `main`.
+  Used the native GitHub Responsible filter to confirm the 13 open issues, then traced a failing link check in [draft PR #374](https://github.com/iteam7/gateway7/pull/374) to two remaining references in the Week 7 submission addendum.
+  Replaced those references with the public results and removed the explicit private-store name from the consent template.
 - What worked: GitHub's issue and pull request records showed which tasks already had review branches and which still needed release, deployment or team evidence.
 - What did not work: The local checkout's cached `main` was behind GitHub, and the terminal could not reach GitHub to fetch it.
   Used the connector to read the current repository files and pull request changes.
 - Boundary: Used public project and course records.
+  Verified the public results path exists and the follow-up commit touched only the addendum and consent template.
   The review did not verify a production rollout, Customer acceptance, private data deletion or a Moodle submission.
 - Team assessment: TODO
