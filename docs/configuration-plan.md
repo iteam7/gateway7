@@ -83,6 +83,7 @@ Python and repository check settings
 - **Connections:** `cites` [CFG-02](#cfg-02) as its CI consumer; changing pytest discovery or lint scope can leave an advertised gate checking fewer files.
   `reads` dependencies from [CFG-08](#cfg-08); divergent tool resolutions can produce different results on the same code.
   `enforces` the Markdown produced under [CFG-12](#cfg-12); an unjustified exclusion can hide a broken evidence link.
+  `cites` the [managed Responses smoke](setup.md#verify-without-external-inference); a Chat-only smoke cannot check native tool-result replay or the ingress size needed by the pinned client.
 - **What good looks like:** Python 3.11+ code is formatted at line length 100, Ruff E4/E7/E9/F checks and mypy checks are enabled, pytest discovers tests/, and Markdown/link checks retain justified private-link exclusions only.
   Use [CI requirements](https://github.com/inno-itpd/itpd/blob/main/requirements/repository-requirements.md#continuous-integration) and [repository requirements](https://github.com/inno-itpd/itpd/blob/main/requirements/repository-requirements.md) when changing these gates.
 
@@ -113,10 +114,14 @@ Gateway build and deployment modes
 - **Owner:** Deployment operator maintains environment selection; task Responsible/Accountable members maintain tracked definitions.
 - **Where:** [Dockerfile](https://github.com/iteam7/gateway7/blob/main/Dockerfile), [Compose family](https://github.com/iteam7/gateway7/tree/main) (compose.yaml, compose.live.yaml, compose.admin.yaml, compose.admin-sqlite.yaml and compose.telemetry-client.yaml), [sample configuration index](https://github.com/iteam7/gateway7/tree/main/config), [setup](setup.md), [operator onboarding](admin-controls.md#first-sign-in), [session policy](authentication.md#password-sessions-and-https), [operator-created HTTPS override](authentication.md#run-the-managed-console-over-local-https) and [deployment runbook](deployment.md).
 - **Connections:** `reads` the locked runtime in [CFG-08](#cfg-08) and environment/credential contract in [CFG-07](#cfg-07); the wrong overlay or unset required variable selects the wrong mode or prevents startup.
+  `cites` the [managed local workflow](setup.md#local-managed-postgresql-and-opencode) and [ingress contract](api.md#errors-and-operational-endpoints); a lower YAML or proxy body cap can reject the client's request before it reaches the pipeline.
   `reads` [CFG-12](#cfg-12)'s maintained session/policy instructions; stale cookie defaults can prevent sign-in, while omitted activation ordering can misstate which configured policies remain mandatory.
   `reads` [CFG-10](#cfg-10)'s monitoring/backend networks; wrong network names prevent signal delivery while local health may still pass.
   `reads` [CFG-03](#cfg-03)'s reviewed commit; a checkout hash without running-image verification can misidentify the deployed version.
 - **What good looks like:** Default services bind loopback, the gateway runs as UID/GID 10001, provider keys stay server-side and staging/production use separate projects, ports, state and secrets.
+  The local workflow uses a separate project, image tag and volume, publishes only the gateway on loopback, and preserves PostgreSQL state on ordinary `down`.
+  Shipped Gateway YAML and the code default use a 10 MiB (10,485,760 bytes) request cap; operators can keep lower limits in private YAML.
+  Each app instance (worker) budgets 44 MiB for authenticated ingress and 20 MiB for public ingress, including overlapping replay copies, separately from pipeline concurrency.
   The optional HTTPS console override reuses the pinned telemetry nginx image with a private certificate directory and requires proxy restart after a gateway namespace change.
   Shared password sessions retain Secure cookies and HTTPS; the insecure development exception is confined to a direct loopback host and peer.
   Managed policy settings are durable validated data and do not authorize arbitrary plugin imports.
@@ -134,6 +139,7 @@ Secret contract and private-value exclusions
 - **Owner:** Deployment operator supplies and rotates private values; task Responsible/Accountable members check the public shape.
 - **Where:** [.env.example](https://github.com/iteam7/gateway7/blob/main/.env.example), [.gitignore](https://github.com/iteam7/gateway7/blob/main/.gitignore), [confidentiality checker](https://github.com/iteam7/gateway7/blob/main/scripts/check_confidentiality.py) and [secret runbook](deployment.md#configuration-and-secrets) and [operator credential/session contract](operator-identities.md#named-operators-and-recovery).
 - **Connections:** `produces` the variable-name contract for [CFG-06](#cfg-06) and [CFG-10](#cfg-10); a renamed variable without overlay/runbook updates can stop startup or export to the wrong scope.
+  `cites` [local credential scoping](setup.md#start-the-managed-gateway); giving OpenCode the provider or recovery credential would bypass its managed application identity.
   `enforces` privacy boundaries for [CFG-11](#cfg-11) and [CFG-12](#cfg-12); putting private inputs in prompts, logs or evidence can leak them even when .env is ignored.
 - **What good looks like:** Only names and empty placeholders are tracked, real secrets and private databases stay outside Git, ingestion credentials are environment-specific, and secret-bearing output is reviewed before publication.
   Operator passwords, opaque session cookies and CSRF proofs are private credentials; bootstrap/automation bearers remain separate from normal password sign-in.
@@ -173,6 +179,7 @@ Python dependency and packaging baseline
 - **Connections:** `produces` resolved packages for [CFG-02](#cfg-02) checks and [CFG-06](#cfg-06) images; unlocked installation can test a different dependency graph from the deployed gateway.
   `reads` package metadata maintained by [CFG-03](#cfg-03); mismatched versions can break installed-wheel verification.
   `cites` the update-proposal source [CFG-13](#cfg-13); an unchecked lock refresh can change compatibility beyond the intended version bump.
+  `cites` the [local OpenCode smoke](setup.md#verify-without-external-inference); changing its external CLI pin without repeating the smoke loses evidence for the native request and tool-result replay.
 - **What good looks like:** uv sync/run use --locked, the lock is regenerated by uv rather than edited, declared Python support remains >=3.11,<3.14, and the isolated installed-wheel smoke succeeds.
   CI pins uv 0.12.23; Docker pins Python 3.12.14 and uv 0.12.23 by version, while their base tags remain mutable unless digest-pinned.
   Follow [CI requirements](https://github.com/inno-itpd/itpd/blob/main/requirements/repository-requirements.md#continuous-integration) and [RISK-11](risks.md#risk-11); a lock alone does not freeze OS packages, image tags or external provider behavior.

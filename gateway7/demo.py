@@ -6,6 +6,7 @@ import os
 
 from fastapi import FastAPI, HTTPException, Request
 
+from gateway7.config import MAX_REQUEST_BODY_BYTES
 from gateway7.models import ChatRequest
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -26,9 +27,9 @@ async def chat(request: Request) -> dict[str, object]:
         raise HTTPException(status_code=401, detail="Synthetic key rejected")
     body = bytearray()
     async for chunk in request.stream():
-        body.extend(chunk)
-        if len(body) > 65536:
+        if len(body) + len(chunk) > MAX_REQUEST_BODY_BYTES:
             raise HTTPException(status_code=413, detail="Demo body too large")
+        body.extend(chunk)
     try:
         parsed = ChatRequest.model_validate(json.loads(body))
     except (TypeError, ValueError):

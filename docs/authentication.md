@@ -411,6 +411,7 @@ http {
   access_log off;
   server {
     listen 8443 ssl;
+    client_max_body_size 10m;
     ssl_certificate /tls/server.crt;
     ssl_certificate_key /tls/server.key;
     location / {
@@ -449,6 +450,7 @@ For shared access, use the intended host's trusted certificate and private ingre
 Keep the private key outside the repository.
 The proxy reaches the gateway on their shared loopback namespace, preserving the Host and setting HTTPS scheme information from that trusted hop.
 This recipe needs neither a broad forwarded-proxy trust setting nor an insecure cookie exception.
+The local proxy's 10 MiB body cap matches the Gateway7 default; any lower limit configured in Gateway7 still applies.
 Its verified scope is administration sessions; configure your production edge's buffering and timeouts for application streaming separately.
 
 After restarting the gateway, restart the proxy **after** the gateway because its shared network namespace may have changed:

@@ -14,6 +14,9 @@ import sys
 import httpx
 import pytest
 
+from gateway7.config import ProviderConfig
+from gateway7.responses_models import ResponsesRequest
+
 SPEC = importlib.util.spec_from_file_location(
     "smoke_opencode", Path(__file__).resolve().parents[1] / "scripts" / "smoke_opencode.py"
 )
@@ -76,6 +79,113 @@ def test_profile_uses_only_native_v2_fields_and_selected_model(model):
 
 def test_profile_defaults_to_synthetic_gpt_41():
     assert smoke.opencode_config("http://localhost/v1")["model"] == "gateway7/gpt-4.1"
+
+
+def test_native_profile_is_opt_in_without_changing_permissions_or_consent():
+    base_url = "http://127.0.0.1:8000/v1"
+    model = "canonical-model"
+    chat = smoke.connection_profile(base_url, model)
+    native = smoke.connection_profile(base_url, model, responses=True)
+    provider = native["providers"]["gateway7"]
+    assert provider["package"] == "@opencode/ai/providers/openai-compatible/responses"
+    assert provider["body"] == {
+        "parallel_tool_calls": False,
+        "include": [],
+        "stream_options": {"include_obfuscation": True},
+    }
+    assert provider["models"][model]["limit"]["output"] == 1024
+    assert "headers" not in provider
+    assert native["model"] == f"gateway7/{model}"
+    provider.update({key: chat["providers"]["gateway7"][key] for key in ("package", "body")})
+    assert native == chat
+
+
+def test_managed_native_smoke_allows_only_the_location_relative_fixture():
+    profile = smoke.opencode_config("http://127.0.0.1:8000/v1", responses=True)
+    assert (
+        profile["permissions"]
+        == profile["agents"]["gateway7-smoke"]["permissions"]
+        == [
+            {"action": "*", "resource": "*", "effect": "deny"},
+            {"action": "read", "resource": "agent-fixture.txt", "effect": "allow"},
+        ]
+    )
+
+
+async def test_native_fixture_completes_two_turns_via_production_adapter(tmp_path):
+    fixture = tmp_path / "agent-fixture.txt"
+    captured = []
+    model = smoke.DEFAULT_MODEL
+    provider = smoke.HTTPProvider(
+        ProviderConfig(kind="openai", model=model),
+        smoke.PROVIDER_KEY,
+        transport=smoke.native_fixture(fixture, captured),
+    )
+    tools = [{"type": "function", "name": "read", "parameters": {"type": "object"}}]
+    request = ResponsesRequest.model_validate(
+        {"input": "Read the synthetic fixture", "parallel_tool_calls": False, "tools": tools}
+    )
+    try:
+        result = await provider.complete_responses(request, stream=True)
+        call = result.output[0].model_dump(mode="json", exclude_none=True)
+        assert call["type"] == "function_call" and call["name"] == "read"
+        assert json.loads(call["arguments"]) == {"path": str(fixture)}
+        output = "1: " + smoke.MARKER
+        followup = ResponsesRequest.model_validate(
+            {
+                "input": [
+                    call,
+                    {"type": "function_call_output", "call_id": call["call_id"], "output": output},
+                ],
+                "parallel_tool_calls": False,
+                "tools": tools,
+            }
+        )
+        final = await provider.complete_responses(followup, stream=True)
+        assert final.output[0].model_dump()["content"][0]["text"] == smoke.MARKER
+        for response in (result, final):
+            assert response.usage is not None
+            assert response.usage.wire_dict()["input_tokens_details"] == {
+                "cached_tokens": 0,
+                "cache_write_tokens": 5,
+                "cache_write_tokens_details": {"ttl_12h_tokens": 2, "ttl_30m_tokens": 3},
+            }
+        smoke.assert_native_replay(captured[1], fixture, output)
+    finally:
+        await provider.aclose()
+
+
+async def test_ingress_observer_records_only_native_post_lengths_without_receiving_body():
+    lengths = []
+    forwarded = []
+
+    async def receive():
+        pytest.fail("The observer must not receive the body")
+
+    async def send(_):
+        pytest.fail("The observer must not send a response")
+
+    async def app(scope, original_receive, original_send):
+        assert original_receive is receive and original_send is send
+        forwarded.append(scope)
+
+    observed = smoke.observe_responses_lengths(app, lengths)
+    scopes = [
+        {"type": "lifespan"},
+        {"type": "http", "method": "GET", "path": "/v1/responses"},
+        {"type": "http", "method": "POST", "path": "/v1/chat/completions"},
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/v1/responses",
+            "headers": [(b"content-length", b"66537")],
+        },
+        {"type": "http", "method": "POST", "path": "/v1/responses", "headers": []},
+    ]
+    for scope in scopes:
+        await observed(scope, receive, send)
+    assert forwarded == scopes
+    assert lengths == [66537, None]
 
 
 @pytest.mark.parametrize("token", [None, "gateway7-synthetic-client-only"])
@@ -255,6 +365,110 @@ def test_cli_rejects_an_unconfigured_model_before_running_binary(monkeypatch):
     with pytest.raises(SystemExit) as caught:
         smoke.main()
     assert caught.value.code == 2
+
+
+@pytest.mark.parametrize("version", ["opencode v2.2.5", smoke.MANAGED_PINNED_VERSION])
+def test_managed_smoke_requires_exact_cli_pin(monkeypatch, tmp_path, capsys, version):
+    binary = tmp_path / "opencode2"
+    binary.write_bytes(b"synthetic CLI binary")
+    monkeypatch.setattr(smoke.shutil, "which", lambda _: str(binary))
+    monkeypatch.setattr(sys, "argv", ["smoke_opencode.py", "--managed-responses"])
+    monkeypatch.setattr(
+        smoke.subprocess,
+        "run",
+        lambda command, **_: subprocess.CompletedProcess(command, 0, stdout=version),
+    )
+    calls = []
+
+    def managed(binary_path, directory, model):
+        calls.append((binary_path, model))
+        return {"passed": True}
+
+    monkeypatch.setattr(smoke, "run_managed_responses", managed)
+    if version == smoke.MANAGED_PINNED_VERSION:
+        smoke.main()
+        assert calls == [(str(binary), smoke.DEFAULT_MODEL)]
+        assert json.loads(capsys.readouterr().out)["scenarios"] == [{"passed": True}]
+    else:
+        with pytest.raises(SystemExit, match="requires opencode v2.3.2"):
+            smoke.main()
+        assert not calls
+
+
+@pytest.mark.parametrize("endpoint", ["tcp://127.0.0.1:2375", "unix://relative.sock", "unix:///"])
+def test_disposable_postgres_refuses_unverified_endpoint_before_compose(
+    monkeypatch, tmp_path, endpoint
+):
+    docker = "/test/bin/docker"
+    monkeypatch.setattr(smoke.shutil, "which", lambda *_, **__: docker)
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout=endpoint)
+
+    monkeypatch.setattr(smoke.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="absolute Unix socket"):
+        with smoke.disposable_postgres(tmp_path):
+            pytest.fail("An unverified endpoint must not be used")
+    assert calls == [[docker, "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"]]
+
+
+@pytest.mark.parametrize("binding", ["0.0.0.0:5432", "127.0.0.1:65536", "unbound"])
+def test_disposable_postgres_invalid_binding_cleans_same_endpoint_and_project(
+    monkeypatch, tmp_path, binding
+):
+    docker = "/test/bin/docker"
+    path = tmp_path / "docker.sock"
+    endpoint = f"unix://{path}"
+    monkeypatch.setattr(smoke.shutil, "which", lambda *_, **__: docker)
+    monkeypatch.setattr(smoke.Path, "is_socket", lambda attempted: attempted == path)
+    monkeypatch.setattr(smoke.secrets, "token_hex", lambda _: "0123456789abcdef")
+    for name in (
+        "DOCKER_HOST",
+        "DOCKER_CONTEXT",
+        "DOCKER_CONFIG",
+        "COMPOSE_FILE",
+        "COMPOSE_PROJECT_NAME",
+        "GATEWAY7_DATABASE_URL",
+        "GATEWAY7_POSTGRES_PASSWORD",
+    ):
+        monkeypatch.setenv(name, "untrusted-caller-value")
+    calls = []
+
+    def run(command, *, env, **kwargs):
+        assert set(env) == {"PATH", "HOME", "GATEWAY7_POSTGRES_PASSWORD"}
+        assert env["GATEWAY7_POSTGRES_PASSWORD"] != "untrusted-caller-value"
+        calls.append(command)
+        stdout = endpoint if len(calls) == 1 else binding if "port" in command else ""
+        return subprocess.CompletedProcess(command, 0, stdout=stdout)
+
+    monkeypatch.setattr(smoke.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="valid loopback port"):
+        with smoke.disposable_postgres(tmp_path):
+            pytest.fail("An invalid binding must not yield a database")
+    prefix = [
+        docker,
+        "--host",
+        endpoint,
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "gateway7-opencode-0123456789abcdef",
+        "-f",
+        "compose.yaml",
+        "-f",
+        "compose.admin.yaml",
+        "-f",
+        str(tmp_path / "postgres-loopback.yaml"),
+    ]
+    assert calls == [
+        [docker, "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"],
+        [*prefix, "up", "--detach", "--wait", "--wait-timeout", "60", "postgres"],
+        [*prefix, "port", "postgres", "5432"],
+        [*prefix, "down", "--volumes"],
+    ]
 
 
 @pytest.mark.parametrize("version", ["opencode v1.2.3", "unrecognized CLI"])
