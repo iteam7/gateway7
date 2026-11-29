@@ -42,17 +42,7 @@ def _reported_usage(value: object) -> ResponsesUsage | None:
         usage = ResponsesUsage.model_validate(value)
     except (ValueError, TypeError):
         return None
-    counts = [usage.input_tokens, usage.output_tokens, usage.total_tokens]
-    if usage.input_tokens_details is not None:
-        counts.extend(
-            (
-                usage.input_tokens_details.cached_tokens,
-                usage.input_tokens_details.cache_write_tokens,
-            )
-        )
-    if usage.output_tokens_details is not None:
-        counts.append(usage.output_tokens_details.reasoning_tokens)
-    return usage if any(count is not None for count in counts) else None
+    return usage if usage.has_reported_counts else None
 
 
 def _accounting(usage: ResponsesUsage | None) -> dict[str, int] | None:

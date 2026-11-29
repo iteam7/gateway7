@@ -16,6 +16,7 @@ from gateway7.responses_events import ResponsesStreamHead, ResponsesTextDelta
 from gateway7.responses_models import (
     ResponseTool,
     ResponsesResponseEchoes,
+    ResponsesUsage,
     project_provider_response,
 )
 
@@ -76,6 +77,7 @@ _EVENT_FIELDS = {
 _OPTIONAL_FIELDS = {
     "error": {"code", "param"},
     "response.output_text.delta": {"obfuscation"},
+    "response.function_call_arguments.delta": {"obfuscation"},
     "response.custom_tool_call_input.delta": {"call_id"},
     "response.custom_tool_call_input.done": {"call_id"},
     "response.reasoning_summary_part.done": {"status"},
@@ -199,11 +201,6 @@ def _bounded_depth(value: Any) -> None:
             pending.extend((child, depth + 1) for child in item.values())
         elif isinstance(item, list):
             pending.extend((child, depth + 1) for child in item)
-
-
-def _copy_native_usage(value: dict[str, Any]) -> dict[str, object]:
-    # Validated usage has exactly two mutable levels; counts are integers or null.
-    return {name: item.copy() if isinstance(item, dict) else item for name, item in value.items()}
 
 
 def _reject_constant(_: str) -> None:
@@ -477,7 +474,7 @@ class ResponsesStream:
         self._leading_prefix_open = True
         self._usage: dict[str, int] | None = None
         self._usage_conflict = False
-        self._native_usage: dict[str, object] | None = None
+        self._native_usage: ResponsesUsage | None = None
         self._accounting_identity: dict[str, Any] | None = None
 
     @property
@@ -492,7 +489,7 @@ class ResponsesStream:
         This remains available after stream or consumer failure; no missing count
         is derived or replaced with zero, and the final wire snapshot is unchanged.
         """
-        return None if self._native_usage is None else _copy_native_usage(self._native_usage)
+        return None if self._native_usage is None else self._native_usage.wire_dict()
 
     def _invalidate(self) -> None:
         self._invalid = True
@@ -637,63 +634,16 @@ class ResponsesStream:
             self._response_identity(response)
             value = _object(response["usage"])
             _bounded_depth(value)
-            _require(
-                set(value)
-                <= {
-                    "input_tokens",
-                    "output_tokens",
-                    "total_tokens",
-                    "input_tokens_details",
-                    "output_tokens_details",
-                }
-            )
-            reported: list[int] = []
-            for name in ("input_tokens", "output_tokens", "total_tokens"):
-                if value.get(name) is not None:
-                    reported.append(_integer(value[name]))
-            details = (value.get("input_tokens_details"), value.get("output_tokens_details"))
-            detail_fields = ({"cached_tokens", "cache_write_tokens"}, {"reasoning_tokens"})
-            for detail, allowed in zip(details, detail_fields):
-                if detail is not None:
-                    detail = _object(detail)
-                    _require(set(detail) <= allowed)
-                    for count in detail.values():
-                        if count is not None:
-                            reported.append(_integer(count))
-            total = value.get("total_tokens")
-            if total is not None:
-                for name in ("input_tokens", "output_tokens"):
-                    if value.get(name) is not None:
-                        _require(value[name] <= total)
-                for detail in details:
-                    if isinstance(detail, dict):
-                        for count in detail.values():
-                            if count is not None:
-                                _require(count <= total)
-            if all(
-                value.get(name) is not None
-                for name in ("input_tokens", "output_tokens", "total_tokens")
-            ):
-                _require(value["input_tokens"] + value["output_tokens"] == value["total_tokens"])
-            if isinstance(details[0], dict) and value.get("input_tokens") is not None:
-                for name in ("cached_tokens", "cache_write_tokens"):
-                    if details[0].get(name) is not None:
-                        _require(details[0][name] <= value["input_tokens"])
-            if (
-                isinstance(details[1], dict)
-                and value.get("output_tokens") is not None
-                and details[1].get("reasoning_tokens") is not None
-            ):
-                _require(details[1]["reasoning_tokens"] <= value["output_tokens"])
-            if reported:
+            reported = ResponsesUsage.model_validate(value)
+            if reported.has_reported_counts:
                 if self._accounting_identity is None:
                     self._accounting_identity = {
                         name: response[name] for name in _RESPONSE_IDENTITY_FIELDS
                     }
-                self._native_usage = _copy_native_usage(value)
-            if value.get("input_tokens") is None or value.get("output_tokens") is None:
+                self._native_usage = reported
+            if reported.input_tokens is None or reported.output_tokens is None:
                 return
-            usage = {"input_tokens": value["input_tokens"], "output_tokens": value["output_tokens"]}
+            usage = {"input_tokens": reported.input_tokens, "output_tokens": reported.output_tokens}
         except (ValueError, TypeError):
             self._invalidate()
             return
@@ -732,7 +682,7 @@ class ResponsesStream:
             for index in ("output_index", "content_index", "summary_index", "annotation_index"):
                 if index in event:
                     _integer(event[index])
-            if kind == "response.output_text.delta" and "obfuscation" in event:
+            if "obfuscation" in event:
                 _string(event["obfuscation"])
                 del event["obfuscation"]
             self._process(kind, event)

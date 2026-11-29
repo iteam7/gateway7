@@ -26,6 +26,7 @@ from gateway7.plugin_diagnostics import PluginDiagnosticError, diagnostic, valid
 MAX_CONFIG_BYTES = 1_048_576
 MAX_CONFIG_NODES = 10_000
 MAX_CONFIG_DEPTH = 64
+MAX_REQUEST_BODY_BYTES = 10 * 1024 * 1024
 
 InstanceName = Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")]
 
@@ -126,7 +127,7 @@ class ProviderConfig(StrictConfig):
 class LimitsConfig(StrictConfig):
     request_timeout_seconds: float = Field(default=10.0, gt=0, le=300, allow_inf_nan=False)
     hook_timeout_seconds: float = Field(default=2.0, gt=0, le=300, allow_inf_nan=False)
-    max_body_bytes: int = Field(default=65536, ge=1, le=10 * 1024 * 1024)
+    max_body_bytes: int = Field(default=MAX_REQUEST_BODY_BYTES, ge=1, le=MAX_REQUEST_BODY_BYTES)
     max_concurrent_requests: int = Field(default=64, ge=1, le=10000)
 
 

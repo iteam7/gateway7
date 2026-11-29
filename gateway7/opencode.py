@@ -1,10 +1,14 @@
-"""OpenCode V2 connection profile for the Gateway7 Chat endpoint."""
+"""OpenCode V2 connection profiles for Gateway7."""
 
 from typing import Any
 
 
-def opencode_config(base_url: str, model: str) -> dict[str, Any]:
-    # Use the native V2 Chat runtime; limits keep the gateway contract bounded.
+def opencode_config(base_url: str, model: str, *, responses: bool = False) -> dict[str, Any]:
+    package = "@opencode/ai/providers/openai-compatible"
+    body: dict[str, Any] = {"parallel_tool_calls": False}
+    if responses:
+        package += "/responses"
+        body.update(include=[], stream_options={"include_obfuscation": True})
     selector = f"gateway7/{model}"
     permissions = [
         {"action": "*", "resource": "*", "effect": "deny"},
@@ -19,13 +23,13 @@ def opencode_config(base_url: str, model: str) -> dict[str, Any]:
         ],
         "providers": {
             "gateway7": {
-                "package": "@opencode/ai/providers/openai-compatible",
+                "package": package,
                 "name": "Gateway7",
                 "settings": {
                     "baseURL": base_url,
                     "apiKey": "{env:GATEWAY7_CLIENT_TOKEN}",
                 },
-                "body": {"parallel_tool_calls": False},
+                "body": body,
                 "models": {
                     model: {
                         "name": model,

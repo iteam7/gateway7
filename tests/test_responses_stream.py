@@ -18,6 +18,7 @@ USAGE = {
     "output_tokens_details": {"reasoning_tokens": 5},
     "total_tokens": 30,
 }
+WRITE_BUCKETS = {"ttl_12h_tokens": 1, "ttl_30m_tokens": 2}
 
 
 def response(output=(), status="in_progress", usage=None):
@@ -894,6 +895,13 @@ def test_done_event_optional_logprobs_are_checked_even_when_delta_omits_them():
         stream.finish()
 
 
+def cache_write_usage(buckets, *, cache_write_tokens=None, **aggregates):
+    detail = {"cache_write_tokens_details": buckets}
+    if cache_write_tokens is not None:
+        detail["cache_write_tokens"] = cache_write_tokens
+    return {"input_tokens_details": detail, **aggregates}
+
+
 @pytest.mark.parametrize(
     "reported",
     [
@@ -906,6 +914,14 @@ def test_done_event_optional_logprobs_are_checked_even_when_delta_omits_them():
         {"input_tokens_details": {"cached_tokens": 7, "cache_write_tokens": None}},
         {"output_tokens_details": {"reasoning_tokens": 5}},
         {"input_tokens": 19, "input_tokens_details": None},
+        cache_write_usage(None, input_tokens=19),
+        cache_write_usage({"ttl_12h_tokens": 0, "ttl_30m_tokens": None}),
+        cache_write_usage({"ttl_30m_tokens": 2**63 - 1}),
+        cache_write_usage(WRITE_BUCKETS, cache_write_tokens=3, input_tokens=5, total_tokens=5),
+        cache_write_usage(WRITE_BUCKETS, input_tokens=5, total_tokens=5),
+        cache_write_usage({"ttl_12h_tokens": 0, "ttl_30m_tokens": 0}, cache_write_tokens=0),
+        cache_write_usage({"ttl_12h_tokens": 1}, cache_write_tokens=3),
+        cache_write_usage({"ttl_12h_tokens": None, "ttl_30m_tokens": 2}, cache_write_tokens=3),
     ],
 )
 def test_native_usage_preserves_full_and_legitimately_partial_source_counts(reported):
@@ -920,7 +936,16 @@ def test_native_usage_preserves_full_and_legitimately_partial_source_counts(repo
     assert stream.usage == expected
 
 
-@pytest.mark.parametrize("unknown", [None, {}, {"input_tokens": None}])
+@pytest.mark.parametrize(
+    "unknown",
+    [
+        None,
+        {},
+        {"input_tokens": None},
+        cache_write_usage({}),
+        cache_write_usage({"ttl_12h_tokens": None}),
+    ],
+)
 def test_native_usage_unknown_values_do_not_fabricate_counts_or_erase_known_source(unknown):
     stream = ResponsesStream()
     assert stream.native_usage is None
@@ -946,15 +971,18 @@ def test_native_usage_unknown_values_do_not_fabricate_counts_or_erase_known_sour
 
 
 def test_native_usage_snapshots_are_detached_from_callers_and_canonical_output():
-    stream, result = parse(events_for(message()))
+    reported = cache_write_usage(
+        WRITE_BUCKETS, cache_write_tokens=3, input_tokens=19, output_tokens=11
+    )
+    stream, result = parse(events_for(message(), usage=reported))
     snapshot = stream.native_usage
     snapshot["input_tokens"] = -1
-    snapshot["input_tokens_details"]["cached_tokens"] = -1
-    snapshot["output_tokens_details"].clear()
+    snapshot["input_tokens_details"]["cache_write_tokens_details"]["ttl_12h_tokens"] = -1
+    snapshot["input_tokens_details"]["cache_write_tokens_details"].clear()
     result["usage"]["input_tokens_details"]["cache_write_tokens"] = -1
-    assert stream.native_usage == USAGE
+    assert stream.native_usage == reported
     assert stream.usage == {"input_tokens": 19, "output_tokens": 11}
-    assert stream.finish()["usage"] == USAGE
+    assert stream.finish()["usage"] == reported
 
 
 @pytest.mark.parametrize(
@@ -974,6 +1002,14 @@ def test_native_usage_snapshots_are_detached_from_callers_and_canonical_output()
         {**USAGE, "input_tokens_details": {"cache_write_tokens": 20}},
         {**USAGE, "output_tokens_details": {"private": 1}},
         {**USAGE, "output_tokens_details": {"reasoning_tokens": 12}},
+        cache_write_usage([]),
+        cache_write_usage({"unknown": None}),
+        *(cache_write_usage({"ttl_12h_tokens": count}) for count in (True, 1.0, "1", -1, 2**63)),
+        cache_write_usage(WRITE_BUCKETS, cache_write_tokens=2),
+        cache_write_usage(WRITE_BUCKETS, cache_write_tokens=4),
+        cache_write_usage({"ttl_12h_tokens": 2}, cache_write_tokens=1),
+        cache_write_usage(WRITE_BUCKETS, input_tokens=2),
+        cache_write_usage(WRITE_BUCKETS, total_tokens=2),
     ],
 )
 def test_native_usage_malformed_after_valid_never_overwrites_trustworthy_snapshot(malformed):
@@ -1604,7 +1640,7 @@ def test_raw_projection_keeps_event_roots_and_item_trees_closed():
 
 
 @pytest.mark.parametrize("size", [1, 4096])
-def test_output_text_delta_padding_is_discarded_without_changing_text_or_records(
+def test_supported_delta_padding_is_discarded_without_changing_output_or_records(
     size, monkeypatch, caplog, capsys
 ):
     original_process = ResponsesStream._process
@@ -1616,7 +1652,7 @@ def test_output_text_delta_padding_is_discarded_without_changing_text_or_records
     monkeypatch.setattr(ResponsesStream, "_process", process_without_padding)
     item = message("abcd")
     item["content"].append({"type": "output_text", "text": "later", "annotations": []})
-    control = events_for(item)
+    control = events_for(item, call())
     reference, expected = parse(control, size=size)
     expected_records = reference.drain_text_deltas()
     assert [record.leading_prefix for record in expected_records] == [True, True, False, False]
@@ -1624,7 +1660,10 @@ def test_output_text_delta_padding_is_discarded_without_changing_text_or_records
         events = deepcopy(control)
         if padding is not None:
             for event in events:
-                if event["type"] == "response.output_text.delta":
+                if event["type"] in (
+                    "response.output_text.delta",
+                    "response.function_call_arguments.delta",
+                ):
                     event["obfuscation"] = padding
         body = wire(events)
         if padding:
@@ -1656,14 +1695,21 @@ def test_output_text_delta_padding_is_discarded_without_changing_text_or_records
     assert captured.out == captured.err == ""
 
 
-@pytest.mark.parametrize("case", ["null", "nonstring", "unknown-field", "wrong-family", "nested"])
-def test_output_text_delta_padding_keeps_other_shapes_closed_and_clears_pending(case):
+@pytest.mark.parametrize(
+    "case",
+    [
+        "null",
+        "nonstring",
+        "function-nonstring",
+        "unknown-field",
+        "function-done",
+        "custom-delta",
+        "nested",
+    ],
+)
+def test_delta_padding_keeps_other_shapes_closed_and_clears_pending(case):
     for variant in ("item", "content") if case == "nested" else (case,):
-        events = (
-            events_for(message("abcd"), call())
-            if case == "wrong-family"
-            else events_for(message("abcd"))
-        )
+        events = events_for(message("abcd"), call(), call("custom", kind="custom_tool_call"))
         events[0]["response"]["usage"] = deepcopy(USAGE)
         for event in events:
             if event["type"] == "response.output_text.delta":
@@ -1672,10 +1718,22 @@ def test_output_text_delta_padding_keeps_other_shapes_closed_and_clears_pending(
             events[5]["obfuscation"] = None
         elif case == "nonstring":
             events[5]["obfuscation"] = 7
+        elif case == "function-nonstring":
+            next(
+                event
+                for event in events
+                if event["type"] == "response.function_call_arguments.delta"
+            )["obfuscation"] = {"padding": "SYNTHETIC_PADDING_ONLY"}
         elif case == "unknown-field":
             events[5]["synthetic_unknown"] = None
-        elif case == "wrong-family":
-            events[10]["obfuscation"] = "SYNTHETIC_PADDING_ONLY"
+        elif case in ("function-done", "custom-delta"):
+            family = {
+                "function-done": "response.function_call_arguments.done",
+                "custom-delta": "response.custom_tool_call_input.delta",
+            }[case]
+            next(event for event in events if event["type"] == family)["obfuscation"] = (
+                "SYNTHETIC_PADDING_ONLY"
+            )
         elif variant == "item":
             events[8]["item"]["obfuscation"] = "SYNTHETIC_PADDING_ONLY"
         else:
@@ -1693,12 +1751,16 @@ def test_output_text_delta_padding_keeps_other_shapes_closed_and_clears_pending(
         assert "SYNTHETIC_PADDING_ONLY" not in str(caught.value)
 
 
-def test_output_text_delta_padding_does_not_hide_raw_json_violations():
+@pytest.mark.parametrize("family", ["output_text", "function_call_arguments"])
+def test_delta_padding_does_not_hide_raw_json_violations(family):
     for violation in ("duplicate", "nonfinite", "depth"):
-        events = events_for(message("abcd"))
+        events = events_for(message("abcd"), call())
+        first, second = (
+            i for i, event in enumerate(events) if event["type"] == f"response.{family}.delta"
+        )
         events[0]["response"]["usage"] = deepcopy(USAGE)
-        events[4]["obfuscation"] = "SYNTHETIC_PADDING_ONLY"
-        event = deepcopy(events[5])
+        events[first]["obfuscation"] = "SYNTHETIC_PADDING_ONLY"
+        event = deepcopy(events[second])
         event["obfuscation"] = "SYNTHETIC_PADDING_ONLY"
         if violation == "nonfinite":
             event["obfuscation"] = float("nan")
@@ -1715,7 +1777,7 @@ def test_output_text_delta_padding_does_not_hide_raw_json_violations():
                 1,
             )
         stream = ResponsesStream()
-        stream.feed(wire(events[:5]) + encoded + wire(events[6:]))
+        stream.feed(wire(events[:second]) + encoded + wire(events[second + 1 :]))
         assert stream.drain_text_deltas() == ()
         assert stream.drain_text() == ()
         assert stream.native_usage == USAGE
@@ -1725,14 +1787,18 @@ def test_output_text_delta_padding_does_not_hide_raw_json_violations():
         assert caught.value.usage == {"input_tokens": 19, "output_tokens": 11}
 
 
-def test_output_text_delta_padding_counts_toward_event_and_body_byte_budgets():
+@pytest.mark.parametrize("family", ["output_text", "function_call_arguments"])
+def test_delta_padding_counts_toward_event_and_body_byte_budgets(family):
     for budget in ("event", "body"):
-        events = events_for(message("abcd"))
+        events = events_for(message("abcd"), call())
+        first, second = (
+            i for i, event in enumerate(events) if event["type"] == f"response.{family}.delta"
+        )
         events[0]["response"]["usage"] = deepcopy(USAGE)
-        events[4]["obfuscation"] = "SYNTHETIC_PADDING_ONLY"
+        events[first]["obfuscation"] = "SYNTHETIC_PADDING_ONLY"
         stream = ResponsesStream()
-        stream.feed(wire(events[:5]))
-        event = deepcopy(events[5])
+        stream.feed(wire(events[:second]))
+        event = deepcopy(events[second])
         if budget == "event":
             event["obfuscation"] = "填" * MAX_EVENT_BYTES
             body = wire([event])
@@ -1741,7 +1807,7 @@ def test_output_text_delta_padding_counts_toward_event_and_body_byte_budgets():
             event["delta"] = ""
             event["obfuscation"] = "P" * (MAX_EVENT_BYTES // 2)
             repeated = []
-            for sequence in range(5, 45):
+            for sequence in range(second, second + 40):
                 event["sequence_number"] = sequence
                 assert len(wire([event])) < MAX_EVENT_BYTES
                 repeated.append(deepcopy(event))

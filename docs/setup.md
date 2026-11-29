@@ -174,6 +174,235 @@ The underlying model decides whether to call a tool, so live output can differ f
 For longer coding sessions, deliberately configure sufficient request-body and overall timeout limits; the bounded profile above is a read-only integration check.
 It covers only the documented buffered Chat Completions subset, not the Responses API, opt-in early text or a full coding-agent profile.
 
+## Local managed PostgreSQL and OpenCode
+
+This opt-in workflow uses the existing Compose base and managed PostgreSQL override, with a fresh project and private server configuration.
+It uses Gateway7's default 10 MiB (10,485,760 bytes) request-body cap without changing the middleware, consent defaults or tracked deployment configuration.
+For real credentials, use a trusted local Docker Engine 28 or newer (including Docker Desktop with that engine) and Compose v2.24.4 or newer.
+[Older Docker Engine releases](https://docs.docker.com/engine/network/port-publishing/#publishing-ports) could expose localhost-published ports to hosts on the same network segment.
+Run the commands from the checkout in Bash.
+
+### Start the managed gateway
+
+Use a dedicated server shell; do not enable shell tracing or print the expanded Compose configuration.
+On first setup only, create a persistent owner-only directory outside the checkout and save the project's nonsecret Compose identifier.
+If the directory already exists, reuse it without recreating its files, or choose a different private directory for a separate project.
+
+```bash
+umask 077
+gateway7_local="$HOME/.local/share/gateway7-managed"
+mkdir -p "$(dirname "$gateway7_local")"
+mkdir -m 700 "$gateway7_local" &&
+  printf 'gateway7-managed-%s\n' "$(openssl rand -hex 8)" > "$gateway7_local/project-name" &&
+  cp config/admin-postgres.yaml "$gateway7_local/admin-postgres.yaml"
+```
+
+Leave `limits.max_body_bytes` at the shipped value unless this instance needs a lower limit.
+To keep a lower cap, set `limits.max_body_bytes` in this private copy before starting or recreating the gateway; requests above it still receive HTTP 413.
+If you reuse an older private copy with a lower cap, that override remains in effect.
+Leave `provider.model` at `gpt-4.1-mini` or set it to the canonical model ID your account actually supports.
+Set `provider.allowed_models` to a one-element list containing that exact ID (for example, `allowed_models: [gpt-4.1-mini]`).
+Check that the provider account and endpoint support that model and the intended request features; this workflow does not verify live model access.
+Do not add secret values to the copy.
+
+Create a separate Compose project and image tag with a Docker-assigned host port bound to loopback; the database has no host port.
+The configuration file itself must be readable by the gateway container's non-root user; its parent directory stays owner-only.
+
+```bash
+chmod 644 "$gateway7_local/admin-postgres.yaml"
+cat > "$gateway7_local/compose.loopback.yaml" <<'YAML'
+services:
+  gateway:
+    image: "${COMPOSE_PROJECT_NAME}:local"
+    ports: !override
+      - "127.0.0.1::8000"
+YAML
+```
+
+In every fresh server shell, reuse that directory and define these helpers.
+They ignore any inherited `COMPOSE_PROJECT_NAME` and refuse to run Compose, including `down --volumes`, if the saved name is missing, unreadable, or malformed.
+
+```bash
+gateway7_local="$HOME/.local/share/gateway7-managed"
+gateway7_local_project_name() (
+  local name extra
+  export LC_ALL=C
+  shopt -u nocasematch
+  if {
+    IFS= read -r name &&
+      [[ "$name" =~ ^gateway7-managed-[a-f0-9]{16}$ ]] &&
+      ! { IFS= read -r extra || [[ -n "$extra" ]]; }
+  } < "$gateway7_local/project-name"; then
+    printf '%s\n' "$name"
+  else
+    printf '%s\n' 'Missing, unreadable, or invalid Gateway7 project-name; no action taken.' >&2
+    return 1
+  fi
+)
+gateway7_local_compose() {
+  local name
+  name="$(gateway7_local_project_name)" || return 1
+  COMPOSE_PROJECT_NAME="$name" GATEWAY_CONFIG_FILE="$gateway7_local/admin-postgres.yaml" \
+    docker compose --env-file /dev/null -p "$name" \
+      -f compose.yaml -f compose.admin.yaml -f "$gateway7_local/compose.loopback.yaml" "$@"
+}
+```
+
+Re-enter the same credentials before starting the stack:
+
+```bash
+if gateway7_local_project_name >/dev/null; then
+  unset GATEWAY7_DATABASE_URL
+  export GATEWAY_KEY_ENV=OPENAI_API_KEY TELEMETRY_ENABLED=false ANALYTICS_ENABLED=false
+  read -r -s -p 'OpenAI provider key: ' OPENAI_API_KEY; printf '\n'
+  read -r -s -p 'Separate recovery operator token: ' GATEWAY7_OPERATOR_TOKEN; printf '\n'
+  read -r -s -p 'PostgreSQL password: ' GATEWAY7_POSTGRES_PASSWORD; printf '\n'
+  read -r -s -p 'Fernet key: ' GATEWAY7_CONTROL_KEY; printf '\n'
+  export OPENAI_API_KEY GATEWAY7_OPERATOR_TOKEN GATEWAY7_POSTGRES_PASSWORD GATEWAY7_CONTROL_KEY
+
+  if gateway7_local_compose up --build --detach --wait gateway &&
+    gateway7_local_address="$(gateway7_local_compose port gateway 8000)"; then
+    gateway7_local_url="http://$gateway7_local_address"
+    curl --noproxy '*' --fail --silent --show-error "$gateway7_local_url/ready"
+    printf '\nGateway URL: %s\n' "$gateway7_local_url"
+  fi
+fi
+```
+
+Use distinct values from a password manager, not `.env`, shell history or command-line arguments.
+The recovery token must be 16–512 visible ASCII characters without spaces.
+A Fernet key is 32 random bytes encoded as URL-safe base64; for a new key, generate it privately with `openssl rand -base64 32 | tr '+/' '-_'` and save it separately from the database.
+Compose gives the database password to PostgreSQL and Gateway7, and gives the provider key, recovery operator token and Fernet key only to Gateway7.
+Keep this shell for managing the project; launch OpenCode from a different shell with only the application token.
+`/ready` confirms local startup and PostgreSQL initialization, not provider access.
+
+### Create a scoped client
+
+On this loopback-only instance, open `/operator/console` at the printed address and choose **Use a recovery or automation token**.
+This bearer path does not use a password session; disconnect after onboarding.
+For named password accounts, use the existing [local HTTPS console recipe](authentication.md#run-the-managed-console-over-local-https).
+Create its private TLS files and override, then use the command below in place of that recipe's `up` command to preserve the same project and avoid starting the monitoring services.
+Keep the Secure cookie setting; loopback host publication is not the direct-HTTP cookie exception.
+
+```bash
+gateway7_local_compose -f "$GATEWAY7_CONSOLE_TLS_DIR/compose.console-tls.yaml" \
+  up --build --detach --wait gateway proxy
+```
+
+In **Provider & models**, confirm the **Default canonical model** matches your selected ID.
+The unmodified managed sample omits `provider.allowed_models`; the private copy narrows it to one model.
+Under **Gateway model access → Only listed canonical models**, confirm **Allowed canonical model IDs** lists only that exact ID.
+You do not need to save provider settings, rotate the provider key, refresh the catalog, or run **Test connection** merely to create a client.
+Opening this panel can query the OpenAI model catalog, but does not run inference.
+
+Under **Users & keys**, create a dedicated application user with **Model access → Only listed models**.
+Enter the single canonical ID from `provider.model` manually in **Allowed model IDs** and use the same default model.
+Leave required middleware and existing budget policy in place.
+Copy the generated application token when shown and hand it to the client separately.
+Do not give OpenCode the operator or provider key.
+For the account and key lifecycle, see [managed user administration](authentication.md#manage-users-in-the-operator-console).
+
+### Use the opt-in native Responses profile
+
+Use a Gateway7 build that includes the [managed Responses workflow](https://github.com/iteam7/gateway7/issues/378) and its native wire compatibility changes.
+The runtime is `@opencode/ai/providers/openai-compatible/responses`; the default profile and console download still use Chat Completions.
+The selected model's output cap is 1024 tokens per request, not a run-wide spending cap.
+`include: []` does not request encrypted reasoning; upstream stream obfuscation stays on, including for these buffered requests.
+The profile does not grant opaque or hosted-tool consent, opt into early streaming, or alter existing OpenCode policies.
+Some provider models can still return opaque output on the follow-up after a tool result, which Gateway7 rejects without consent.
+If your account and model support it, you can try setting that model's `body.reasoning.effort` to `"none"` under `providers.gateway7.models.<canonical ID>` in the private profile.
+This is a model-specific compatibility option, not a global override or evidence that a full live CLI tool cycle works.
+
+Use a separate client shell from the Python checkout.
+The managed Responses smoke pins `@opencode/cli@2.3.2`, independently of the earlier Chat smoke's `2.2.5` example.
+With Node.js and npm installed, create the private tool directory and install that exact package:
+
+```bash
+export GATEWAY7_OPENCODE_TOOLS="$(mktemp -d)"
+npm install --prefix "$GATEWAY7_OPENCODE_TOOLS" --no-audit --no-fund @opencode/cli@2.3.2
+```
+
+The package supplies `opencode2`; the managed smoke checks for `opencode v2.3.2` before starting PostgreSQL.
+If you only want to verify the setup without using an account, skip to [the synthetic smoke](#verify-without-external-inference).
+The optional live check below can spend provider tokens, including on failure or timeout; a model may choose not to call a tool.
+Set `GATEWAY7_LOCAL_URL` to the printed loopback URL and `GATEWAY7_LOCAL_MODEL` to the same canonical ID as the managed allowlist.
+
+```bash
+export GATEWAY7_LOCAL_URL=http://127.0.0.1:PORT
+export GATEWAY7_LOCAL_MODEL=gpt-4.1-mini
+uv run --locked python - <<'PY'
+from getpass import getpass
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+from scripts.smoke_opencode import ensure_no_ancestor_configs, isolated_environment, opencode_config
+
+model = os.environ["GATEWAY7_LOCAL_MODEL"]
+base = os.environ["GATEWAY7_LOCAL_URL"]
+address = re.fullmatch(r"http://127\.0\.0\.1:([0-9]{1,5})", base)
+if address is None or not 1 <= int(address[1]) <= 65535:
+    raise SystemExit("Set GATEWAY7_LOCAL_URL to http://127.0.0.1:<port> with a port from 1 to 65535")
+binary = Path(os.environ["GATEWAY7_OPENCODE_TOOLS"]).resolve() / "node_modules/.bin/opencode2"
+with tempfile.TemporaryDirectory(prefix="gateway7-opencode-local-") as temporary:
+    root = Path(temporary).resolve()
+    project = root / "project"
+    project.mkdir()
+    ensure_no_ancestor_configs(project)
+    fixture = project / "agent-fixture.txt"
+    profile = opencode_config(base + "/v1", model, responses=True)
+    (project / "opencode.json").write_text(json.dumps(profile), encoding="utf-8")
+    fixture.write_text("GATEWAY7_AGENT_OK\n", encoding="utf-8")
+    environment = isolated_environment(root, getpass("Gateway application token: "))
+    subprocess.run(
+        [str(binary), "--standalone", "run", "--model", profile["model"],
+         "--agent", "gateway7-smoke", "--title", "Gateway7 managed file-read check",
+         "Read agent-fixture.txt with the read tool and return its control string."],
+        cwd=project, env=environment, stdin=subprocess.DEVNULL, timeout=60, check=True,
+    )
+PY
+```
+
+The client waits at most 60 seconds; that does not limit provider billing or undo requests already sent.
+The generated profile denies all tools except `read` on the literal `agent-fixture.txt`, in both the global and smoke-agent rules.
+OpenCode matches [paths inside the project](https://opencode.ai/v2/docs/permissions#actions) relative to the active directory.
+The profile does not edit home configuration.
+This is not a filesystem or network sandbox; the same trusted CLI, system configuration and ancestor directory requirements apply as in the [Chat smoke](#reproduce-the-harness-check-without-a-provider-account).
+
+### Verify without external inference
+
+From the checkout, run the opt-in smoke with the same pinned CLI installation:
+
+```bash
+uv run --locked python scripts/smoke_opencode.py --managed-responses \
+  --opencode "$GATEWAY7_OPENCODE_TOOLS/node_modules/.bin/opencode2" \
+  --model gpt-4.1-mini
+```
+
+The smoke starts only the existing Compose PostgreSQL service in its own disposable project, briefly publishes it on an ephemeral loopback port, and runs the production gateway and OpenAI adapter locally with injected fragmented upstream SSE.
+It uses synthetic credentials and the managed YAML's required middleware, uses the same one-model allowlist for both the provider and application client, and checks that the key still works after a gateway restart.
+It checks that a missing token gets 401, an unlisted model gets 403, an invalid request exactly 10 MiB reaches validation, and 10 MiB plus one byte gets 413 before provider work.
+The fixture requires an actual native Responses ingress request over 64 KiB from the pinned CLI.
+The CLI must complete one `read`, replay its full result with the original call ID, and receive the synthetic final answer.
+The fixture exercises the supported function-call delta `obfuscation` padding and reports `cache_write_tokens_details` through the native response without changing token accounting.
+In a second synthetic session, the CLI must deny `read` on a same-named file in a subdirectory and replay a permission error, not the file's contents.
+The check asserts native streaming and the 1024-token cap at the upstream adapter, then removes only its own database project and volume.
+Docker and npm may need network access to install the pinned image and CLI initially; inference stays synthetic and no live account or model behavior is verified.
+
+### Stop or reset the local project
+
+Use `gateway7_local_compose down` to stop the gateway and PostgreSQL without deleting managed clients, policy or usage.
+To bring it back in a new shell, repeat only the fresh-shell commands under [Start the managed gateway](#start-the-managed-gateway).
+Reuse the same project directory, database password and Fernet key, and check the published gateway address again.
+For a deliberately disposable project only, use `gateway7_local_compose down --volumes` to remove its database data.
+If you added the optional HTTPS override, include it for cleanup too.
+After stopping the project, you can also remove its gateway image with `project_name="$(gateway7_local_project_name)" && docker image rm "$project_name:local"`.
+Do not use a shared or live project name, remove unrelated volumes, or regenerate the Fernet key for a database that holds encrypted provider credentials.
+When finished, close the dedicated server shell to clear its exported credentials.
+
 ## Real providers
 
 ### OpenAI with a `.env` file
@@ -388,7 +617,7 @@ The OpenAI configuration also serves the [native `/v1/responses` HTTP subset](ap
 The shipped reference email, phone and content-policy middleware implement native request preparation and reverse response checking; keep their configured privacy phases rather than removing policies for a client.
 A company plugin needs the separate [native API v2 hooks](plugins.md#native-responses-hooks); a valid Chat-only plugin or passing generated Chat fixtures does not make it compatible.
 Missing native hooks, unsupported fields and unconsented opaque/hosted requests reject before provider work.
-The native default is 1024 output tokens, explicitly bounded to 1–4096, and the existing 65,536-byte default request-body limit still includes history, metadata and inline media.
+The native default is 1024 output tokens, explicitly bounded to 1–4096, and the [request-body limit](#configuration-and-http-contract) includes history, metadata and inline media.
 
 Consent is per request: `X-Gateway7-Allow-Opaque` and `X-Gateway7-Allow-Hosted-Tools` are separate, default-denied headers with exact `true`/`false` values, not YAML settings or provider keys.
 Review the [inspection and execution limitations](api.md#explicit-opaque-and-hosted-tool-consent) before enabling either: opaque bytes are not inspected, and hosted search can execute before response policy sees a result.
@@ -442,7 +671,7 @@ Use the [architecture](architecture/README.md#customer-view), [middleware author
 | `provider.timeout_seconds` | Provider transport timeout; default 30 seconds |
 | `limits.request_timeout_seconds` | Whole-request deadline; default 10 seconds, 60 in the real-provider samples |
 | `limits.hook_timeout_seconds` | A middleware's combined request/response work budget; default 2 seconds, excluding waits for the next handler |
-| `limits.max_body_bytes` | Request body limit; default 65,536 bytes |
+| `limits.max_body_bytes` | Request body limit; default 10 MiB (10,485,760 bytes), with lower YAML overrides supported |
 | `limits.max_concurrent_requests` | Active pipelines per process; default 64, configurable from 1 to 10,000 |
 | `auth` | Client token environment names and optional per-client model restrictions, intersected with the provider restriction |
 | `auth.operator_token_env` | Optional separate operator credential environment name; enables the console and protected usage reads |
@@ -464,7 +693,12 @@ Enable [managed administration](authentication.md#manage-users-in-the-operator-c
 Follow the [first-sign-in walkthrough](admin-controls.md#first-sign-in) and retain HTTPS for shared browser sessions.
 Configuration-only clients retain the YAML/environment and restart workflow.
 
-Capacity is checked after authentication and payload/model validation, just before middleware starts.
+Each app instance (worker) permits up to 64 MiB of buffered ingress payloads, including overlapping copies during body replay: 44 MiB for authenticated traffic and 20 MiB for public routes and deployments with client authentication disabled.
+If a body is known to exceed its request cap, Gateway7 returns HTTP 413; it can return HTTP 503 `overloaded` sooner if it runs out of buffer capacity before that overflow is known.
+This is not a limit on process RSS or decoded request memory.
+Independent limits such as operator request bodies and upstream responses and SSE events are unchanged.
+
+Pipeline capacity is separate and checked after authentication and payload/model validation, just before middleware starts.
 When all slots are busy, a new chat request gets HTTP 503 with code `overloaded`; it is not queued and makes no provider call.
 The slot stays busy until the pipeline task finishes, including cancellation cleanup.
 Health, metrics and model-list requests do not use these slots.
