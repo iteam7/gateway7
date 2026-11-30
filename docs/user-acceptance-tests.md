@@ -5,7 +5,7 @@ The record is public; the test account, the deployed address and its credential 
 The three initial definitions were prepared before the recorded demonstration.
 On 30 November 2026, the contributor confirmed that the real request/response checks below passed in a local demonstration sent to the professor for review.
 The rows record those Team-reported outcomes; the recording was not independently reviewed for this record, its exact build commit was not captured, recipient feedback is pending and no Customer verdict has been supplied.
-Local execution does not establish the required university-VM run or live Customer observation; the [Sprint 9 report](https://github.com/iteam7/gateway7/blob/main/reports/week-09/README.md#deviations) records these deviations.
+Local execution does not establish the required university-VM run or live Customer observation; the [Sprint 9 report](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/README.md#deviations) records these deviations.
 
 ## The Tests
 
@@ -39,7 +39,7 @@ The answer carries a `request_id`.
 
 | Sprint | Date | Runner | Build | Result | Evidence | DEC-nnn |
 | ------ | ---- | ------ | ----- | ------ | -------- | ------- |
-| [SPRINT-09](project-plan.md#sprint-09) | 2026-11-30 | Team | Latest local build; commit not captured | Pass | [Contributor-confirmed local run](https://github.com/iteam7/gateway7/blob/main/reports/week-09/meeting-report.md#user-acceptance-tests) | [DEC-023](decisions.md#dec-023) |
+| [SPRINT-09](project-plan.md#sprint-09) | 2026-11-30 | Team | Latest local build; commit not captured | Pass | [Contributor-confirmed local run](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/meeting-report.md#user-acceptance-tests) | [DEC-023](decisions.md#dec-023) |
 
 The contributor confirmed that the real `/chat` answer contained `[EMAIL]`, `[PHONE]` and `[removed]` in place of the original values.
 This outcome refers to the real answer, not only the draft preview.
@@ -64,7 +64,7 @@ The deployed configuration blocks `BLOCK-ME-TEST` on the request phase.
 
 | Sprint | Date | Runner | Build | Result | Evidence | DEC-nnn |
 | ------ | ---- | ------ | ----- | ------ | -------- | ------- |
-| [SPRINT-09](project-plan.md#sprint-09) | 2026-11-30 | Team | Latest local build; commit not captured | Pass | [Contributor-confirmed local run](https://github.com/iteam7/gateway7/blob/main/reports/week-09/meeting-report.md#user-acceptance-tests) | [DEC-024](decisions.md#dec-024) |
+| [SPRINT-09](project-plan.md#sprint-09) | 2026-11-30 | Team | Latest local build; commit not captured | Pass | [Contributor-confirmed local run](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/meeting-report.md#user-acceptance-tests) | [DEC-024](decisions.md#dec-024) |
 
 The contributor confirmed HTTP 403 and `policy_denied` for the real blocked request.
 The complete refusal body was not supplied for independent inspection.
@@ -91,6 +91,6 @@ The second returns HTTP 200 with the allowed model's answer.
 
 | Sprint | Date | Runner | Build | Result | Evidence | DEC-nnn |
 | ------ | ---- | ------ | ----- | ------ | -------- | ------- |
-| [SPRINT-09](project-plan.md#sprint-09) | 2026-11-30 | Team | Latest local build; commit not captured | Pass | [Contributor-confirmed local run](https://github.com/iteam7/gateway7/blob/main/reports/week-09/meeting-report.md#user-acceptance-tests) | [DEC-025](decisions.md#dec-025) |
+| [SPRINT-09](project-plan.md#sprint-09) | 2026-11-30 | Team | Latest local build; commit not captured | Pass | [Contributor-confirmed local run](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/meeting-report.md#user-acceptance-tests) | [DEC-025](decisions.md#dec-025) |
 
 The contributor confirmed HTTP 403 with `model_forbidden` for a forbidden model followed by HTTP 200 and an answer for an allowed model.

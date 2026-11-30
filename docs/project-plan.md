@@ -235,9 +235,9 @@ A finding-driven fix stays conditional on actual triage, a linked story and acce
 **30 November evidence checkpoint.** The contributor reported three successful real-request checks in a local recorded demonstration sent to the professor for review.
 The [UAT record](user-acceptance-tests.md) distinguishes those Team-reported results from university-VM execution and Customer acceptance.
 The local build's commit was not captured; recipient feedback is pending and no Customer verdict has been supplied.
-The [Week 9 report](https://github.com/iteam7/gateway7/blob/main/reports/week-09/README.md) records the execution differences and remaining evidence.
+The [Week 9 report](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/README.md) records the execution differences and remaining evidence.
 Actual Velocity, unfinished-issue disposition and milestone closure remain pending the sprint close.
-The [release preparation](https://github.com/iteam7/gateway7/blob/main/reports/week-09/release-preparation.md) describes the upgrade and the remaining publication sequence; the empty release heading below does not claim a published tag.
+The [release preparation](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/release-preparation.md) describes the upgrade and the remaining publication sequence; the empty release heading below does not claim a published tag.
 
 #### REL-09
 
