@@ -2,7 +2,7 @@
 
 Start with a request guard, prove its behavior with synthetic fixtures, then try the same project over local HTTP.
 The generated project contains its own contract and agent instructions; a Gateway7 core checkout is not needed to edit it.
-This guide targets the unreleased Gateway7 `0.5.0.dev0`, middleware API **2**, project manifest **1** and fixture schema **2**.
+This guide targets the Gateway7 `0.5.0` source tree, middleware API **2**, project manifest **1** and fixture schema **2**.
 
 ## Generate a project
 
@@ -214,7 +214,7 @@ gateway7 validate --config gateway.yaml
 
 Install into the same environment as the reviewed Gateway7 build.
 Building may download build dependencies; synthetic fixture execution itself needs no provider or network.
-The generated package requires `gateway7>=0.5.0.dev0,<0.6`; middleware API compatibility is checked independently at load time.
+The generated package requires `gateway7>=0.5.0,<0.6`; middleware API compatibility is checked independently at load time.
 Validate from a different working directory using an absolute configuration path to verify normal installed loading.
 The authoring worker never falls back to a stale installed copy if project source is missing.
 
@@ -243,7 +243,7 @@ Review plugin code before importing it, and keep prompts, answers and real keys 
 
 ## Update an earlier authoring project
 
-The `0.5.0.dev0` authoring contract requires project manifest 1 and fixture schema 2.
+The `0.5.0` authoring contract requires project manifest 1 and fixture schema 2.
 Generate a fresh starter, move your reviewed pure policy and synthetic cases into it, select the actual profiles, then rerun inspect, fixtures, units and the wheel check.
 The earlier `plugin test --config ... --fixtures ...` form and schema-1 fixture files are unsupported.
 Middleware API 2 and provider transport API 1 are unchanged.
