@@ -190,7 +190,7 @@ The separate fixture worker removes inherited credentials and blocks Python netw
 Dev permits its owned local HTTP fixture and runs trusted source in a separate child with a minimal environment.
 Neither path is an operating-system sandbox.
 Use only trusted code and synthetic fixtures; reports include fixture values.
-The authoring contract is Gateway7 `0.5.0.dev0`, project manifest 1 and fixture schema 2; the earlier explicit config/fixture flags and schema 1 are unsupported.
+The authoring contract is Gateway7 `0.5.0`, project manifest 1 and fixture schema 2; the earlier explicit config/fixture flags and schema 1 are unsupported.
 Follow [the first-plugin guide](authoring.md), [cookbook](plugin-cookbook.md) or [agent guide](plugin-agent-guide.md).
 
 ## Exit codes and checks

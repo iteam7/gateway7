@@ -1,5 +1,13 @@
 # AI usage — Week 09
 
+## 2026-11-27 — Prepare the Sprint 9 record, script and plan
+
+- Tool: DeepSeek Harness coding agent with repository file tools, `npx markdownlint-cli2` and the GitHub CLI.
+- Work: Wrote `docs/user-acceptance-tests.md` with `UAT-01` to `UAT-03` against the deployed `config/claude.yaml`, wrote `reports/week-09/meeting-script.md`, planned `SPRINT-09` and added the provisional `SPRINT-10` in `docs/project-plan.md`, and corrected the milestone inventory in `CONTRIBUTING.md`.
+- Verification: markdownlint-cli2 reported 0 issues on every changed Markdown file; each expected result was traced to its source — `policy_denied` in `gateway7/errors.py`, `model_forbidden` in `docs/authentication.md` and the masking outputs in `config/claude.yaml`; no product code ran and no deployment was checked.
+- Boundary: No meeting, decision, UAT run or Customer verdict was created; the script leaves every role `to confirm` and the UAT record has no run rows. Only synthetic values appear: a fake address, a fake number and a test term.
+- Team assessment: TODO
+
 ## 2026-11-23 — Correct five PR #336 review findings
 
 - Tool: OpenAI Codex with separate implementation, architecture review and verification agents.
@@ -35,3 +43,15 @@
 - Verification: Ran only the 21 cases that failed in the latest Windows CI run; all 21 passed locally in 8.36 seconds. Ruff formatting and lint checks passed for the changed test file. The full suite was not run.
 - Boundary: Test-only changes; no product behavior or customer data changed. The Windows CI workflow has not yet rerun on this local change.
 - Team assessment: TODO
+
+## 2026-11-30 — Reconcile the Sprint 9 evidence for one aggregate review
+
+- Tool: OpenAI Codex with the GitHub connector and local Markdown editing tools.
+- Work: Reviewed the existing Sprint 9 script and retrospective drafts, the published Week 7 and Week 8 records, and merged PRs #337, #376 and #379; prepared an attributed account of the owner's 30 November local demonstration for the requested aggregate pull request, then recorded the three Team-reported Pass outcomes after the owner explicitly confirmed the request results.
+- Verification: Compared the owner-supplied date, environment, delivery, request outcomes and budget observation with the public evidence and the current Assignment 9 rules; the assignment is unchanged between course commits 33e889a8617d04a1c31c4ab395c75cf15224ad4e and 218b23acbda91ce24f1fab9023d7103a0a81344a.
+- What worked: Reading the source artifacts kept the planned live Review, local technical checks, reported video execution and pending Customer acceptance distinct instead of treating them as the same evidence.
+- What needed correction: The initial evidence draft treated the professor who received the video as Customer; the source supports only delivery to the professor and earlier Customer approval of the asynchronous format, so the recipient and acceptance statements were corrected without inventing an identity or a verdict.
+- Limits: The recording and private delivery receipt were not inspected; an exact demonstrated build, independent HTTP/counter captures, the budget rejection's cause and Customer verdicts were not supplied. The owner confirmed that the retrospective took place recently and went well, but its exact date, detailed conclusions and adopted actions were not recorded in the supplied summary.
+- Additional read-only review: A separate agent used Python 3.12 and Pydantic 2.13.4 for seven passing in-memory assertions against the real AccountingService, the module-level reserve_locked function and request DTOs, covering exact token thresholds, pending reservations, the bounded Responses default and canonical-model pricing requirements for cost limits. No database, server, API or tracked-file write was involved; this was not the locked pytest suite, a Customer UAT or a reproduction of the owner's configuration, and no budget fix is claimed.
+- Boundary: No private recording URL, address, credential or raw usability data was added; the Team-reported UAT records do not claim a live meeting, permission exchange, Customer acceptance, deployment, release publication, Moodle submission or product-code change.
+- Team assessment: TODO — not recorded in the supplied summary.
