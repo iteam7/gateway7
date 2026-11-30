@@ -74,3 +74,17 @@ TODO
   Verified the public results path exists and the follow-up commit touched only the addendum and consent template.
   The review did not verify a production rollout, Customer acceptance, private data deletion or a Moodle submission.
 - Team assessment: TODO
+
+## 2026-11-30 — Sprint 9 release and retrospective preparation
+
+- Tool: OpenAI Codex in ChatGPT Work Mode with separate agents for retrospective drafting and evidence checks.
+- Work: Compared outstanding Responsible tasks with the GitHub evidence and course rules.
+  Curated the Unreleased changelog and aligned the authoring and CLI guides with the package metadata and generated dependency bound in [PR #380](https://github.com/iteam7/gateway7/pull/380).
+  Compiled public Sprint 9 evidence and proposed Week 10 actions in [draft PR #381](https://github.com/iteam7/gateway7/pull/381).
+- Verification: Compared the branch diffs and read back every changed file from GitHub.
+  Confirmed the released changelog sections stayed identical and traced retrospective observations and proposed owners to merged changes and issue assignments.
+- What did not work: The exact Week 8 source archive could not be downloaded from the terminal, and its commit was absent from the local Git cache.
+  Verified the report permalink through GitHub. The private wrapper, instructor access and Moodle submission are still open.
+- Boundary: Used public repository evidence for the PRs.
+  The retrospective still needs team confirmation and actual velocity. No release, rollout, Customer acceptance or VM shutdown was verified.
+- Team assessment: TODO
