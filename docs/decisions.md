@@ -157,3 +157,33 @@ Proceed with the current UT-01 design in SPRINT-08.
 - **Made by:** Customer; the review outcome was reported by the task owner.
 - **Source:** [Week 7 Customer review record](https://github.com/iteam7/gateway7/blob/270-design-review-script/reports/week-07/meeting-report.md#decisions).
 - **Why:** The review outcome was reported as passed, with the current UT-01 design retained for SPRINT-08. The supplied meeting transcript does not contain the UT-01 review discussion or aspect-by-aspect feedback. No counted sessions or usability results are claimed.
+
+## DEC-023
+
+Record the contributor-confirmed local UAT-01 outcome as a Team-reported pass.
+
+- **Status:** Active
+- **Date:** 2026-11-30.
+- **Made by:** Team.
+- **Source:** the contributor's explicit confirmation during submission preparation, summarized in the [Sprint 9 demonstration record](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/meeting-report.md#user-acceptance-tests).
+- **Why:** the contributor confirmed that a real `/chat` response contained all three expected replacement markers in place of the original values. This records the local observation without inferring a university-VM run, an exact commit, a separately captured request identifier or Customer acceptance; the recording was not independently reviewed and no Customer verdict has been supplied.
+
+## DEC-024
+
+Record the contributor-confirmed local UAT-02 outcome as a Team-reported pass.
+
+- **Status:** Active
+- **Date:** 2026-11-30.
+- **Made by:** Team.
+- **Source:** the contributor's explicit confirmation during submission preparation, summarized in the [Sprint 9 demonstration record](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/meeting-report.md#user-acceptance-tests).
+- **Why:** the contributor confirmed that a real request carrying the blocked term returned HTTP 403 with `policy_denied`. This records the local refusal without inventing an independently inspected refusal body, a provider-call counter check or Customer acceptance; the exact build commit was not captured and no Customer verdict has been supplied.
+
+## DEC-025
+
+Record the contributor-confirmed local UAT-03 outcome as a Team-reported pass.
+
+- **Status:** Active
+- **Date:** 2026-11-30.
+- **Made by:** Team.
+- **Source:** the contributor's explicit confirmation during submission preparation, summarized in the [Sprint 9 demonstration record](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/meeting-report.md#user-acceptance-tests).
+- **Why:** the contributor confirmed a real forbidden-model request returning HTTP 403 with `model_forbidden`, followed by an allowed-model request returning HTTP 200 and an answer. This records the local access-control and recovery observation without inferring the exact account/model IDs, a university-VM run or Customer acceptance; the exact build commit was not captured and no Customer verdict has been supplied.
