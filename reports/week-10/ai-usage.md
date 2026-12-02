@@ -32,3 +32,59 @@
 - Boundary: The managed smoke uses synthetic credentials and no live inference.
   No live rollout, live inference through the managed setup, or changes to home OpenCode configuration are claimed.
 - Team assessment: TODO
+
+## Initial Week 10 documentation and issue triage
+
+### Tools
+
+OpenAI Codex was used in ChatGPT Work Mode, including its browser and local Git tools.
+
+### How we used them
+
+| Work session | Use and verification | Boundary |
+| --- | --- | --- |
+| Week 10 issue triage | Checked both pages of the native Responsible filter, then read issue acceptance criteria, dependencies and linked pull requests. Compared course requirements against the live course repository. | Used issue and documentation evidence. No operational outcome or team decision was inferred from a task title. |
+| Week 10 README preparation | Used Codex to preserve the documented startup and plugin commands, draft limitations and support text, and create the report headings in [PR #372](https://github.com/iteam7/gateway7/pull/372). Checked the current setup and deployment references and reviewed the two-file comparison on GitHub. | Review approval and documentation CI are separate from the manual comparison. The report placeholder contains headings only. |
+| Week 10 link cleanup | Used Codex to locate current public references to private usability evidence, verify the sanitized results destination, and review the four-file diff in [draft PR #374](https://github.com/iteam7/gateway7/pull/374). | The work covered public document links. Retention and deletion still require private verification. |
+| Week 10 disclosure | Used Codex to draft this record from work observed in the same session and compare its structure with the course AI Usage Report requirements. | Covers this recorded session only. Add later sessions and any other tool use before final submission. |
+
+### What worked
+
+The native GitHub field and the issue pages gave direct evidence of ownership and dependencies. The GitHub comparison showed the README and its linked report placeholder together.
+
+### What did not work
+
+The local checkout and its cached remote branch predated the upstream README. A terminal attempt to reach GitHub failed, so Codex used the signed-in browser to inspect the current branch and its diff.
+
+### Team assessment
+
+TODO
+
+## Responsible issue audit and disclosure reconciliation
+
+- Tool: OpenAI Codex in ChatGPT Work Mode with the GitHub connector and local Git.
+- Work: Compared the open issue and assignee lists against documented Responsible assignments, checked dependencies and reviewed existing pull requests.
+  Reconciled the Codex disclosure in this pull request with the OpenCode disclosure already on `main`.
+  Used the native GitHub Responsible filter to confirm the 13 open issues, then traced a failing link check in [draft PR #374](https://github.com/iteam7/gateway7/pull/374) to two remaining references in the Week 7 submission addendum.
+  Replaced those references with the public results and removed the explicit private-store name from the consent template.
+- What worked: GitHub's issue and pull request records showed which tasks already had review branches and which still needed release, deployment or team evidence.
+- What did not work: The local checkout's cached `main` was behind GitHub, and the terminal could not reach GitHub to fetch it.
+  Used the connector to read the current repository files and pull request changes.
+- Boundary: Used public project and course records.
+  Verified the public results path exists and the follow-up commit touched only the addendum and consent template.
+  The review did not verify a production rollout, Customer acceptance, private data deletion or a Moodle submission.
+- Team assessment: TODO
+
+## 2026-11-30 — Sprint 9 release and retrospective preparation
+
+- Tool: OpenAI Codex in ChatGPT Work Mode with separate agents for retrospective drafting and evidence checks.
+- Work: Compared outstanding Responsible tasks with the GitHub evidence and course rules.
+  Curated the Unreleased changelog and aligned the authoring and CLI guides with the package metadata and generated dependency bound in [PR #380](https://github.com/iteam7/gateway7/pull/380).
+  Compiled public Sprint 9 evidence and proposed Week 10 actions in [draft PR #381](https://github.com/iteam7/gateway7/pull/381).
+- Verification: Compared the branch diffs and read back every changed file from GitHub.
+  Confirmed the released changelog sections stayed identical and traced retrospective observations and proposed owners to merged changes and issue assignments.
+- What did not work: The exact Week 8 source archive could not be downloaded from the terminal, and its commit was absent from the local Git cache.
+  Verified the report permalink through GitHub. The private wrapper, instructor access and Moodle submission are still open.
+- Boundary: Used public repository evidence for the PRs.
+  The retrospective still needs team confirmation and actual velocity. No release, rollout, Customer acceptance or VM shutdown was verified.
+- Team assessment: TODO
