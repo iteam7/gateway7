@@ -9,7 +9,7 @@ description = "A minimal ordered-plugin LLM gateway with a deterministic HTTP de
 requires-python = ">=3.11,<3.14"
 dependencies = [
   "fastapi>=0.115,<1",
-  "httpx>=0.28,<0.29",
+  "httpx>=0.28,<0.30",
   "pydantic>=2.10,<3",
   "PyYAML>=6.0.2,<7",
   "prometheus-client>=0.21,<1",
