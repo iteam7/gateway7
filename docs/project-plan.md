@@ -250,7 +250,7 @@ Provisional goal: the Customer takes over the deployed MVP on a tagged release, 
 
 #### REL-10
 
-**Checked UATs:** None — [missing Sprint 10 handoff](../reports/week-10/handoff-deviation.md#deviations).
+**Checked UATs:** None — [missing Sprint 10 handoff](https://github.com/iteam7/gateway7/blob/d6b6cf2749c8f87516ca422f9fef9c9a4bf17786/reports/week-10/handoff-deviation.md#deviations).
 
 ## Quality Requirement Testing Plan
 
