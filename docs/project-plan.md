@@ -250,6 +250,8 @@ Provisional goal: the Customer takes over the deployed MVP on a tagged release, 
 
 #### REL-10
 
+**Checked UATs:** None — [missing Sprint 10 handoff](../reports/week-10/handoff-deviation.md#deviations).
+
 ## Quality Requirement Testing Plan
 
 Each row is one quality requirement test and what it found at its last check; the test itself is defined in its requirement's file.
