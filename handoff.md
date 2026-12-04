@@ -4,7 +4,7 @@ Gateway7 lets an application send text chat through a team's model-access rules 
 Start with the [synthetic quickstart](docs/quickstart.md) to see the request and answer filters without a provider account.
 
 The [Week 9 preparation](reports/week-09/README.md#handoff-preparation) records the starting point.
-The team reports completing UATs and sending the demo recording to the customer. The formal Sprint 10 handoff did not take place and no further meeting is planned. The tested build, environment and customer decision remain unconfirmed. See the [Sprint 10 deviation](reports/week-10/handoff-deviation.md#deviations).
+The team reports sending the customer the recording of its 30 November 2026 local UAT run. The formal Sprint 10 handoff did not take place and no further meeting is planned. The local tag and commit were not captured. A separate deployed REL-10 run, customer receipt and acceptance remain unconfirmed. See the [Sprint 10 deviation](reports/week-10/handoff-deviation.md#deviations).
 
 | Item | Status | Where it lives |
 | --- | --- | --- |
