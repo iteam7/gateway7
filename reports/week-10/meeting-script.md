@@ -2,7 +2,7 @@
 
 ## Context
 
-Teams need to enforce their policies on model traffic, and this in-person review asks whether the released gateway supports the three agreed journeys and whether the customer accepts it with the documented limits.
+Teams need to enforce their policies on model traffic, and this in-person review asks whether the released gateway supports the three active UAT journeys and whether the customer accepts it with the documented limits.
 
 ## Agenda
 
