@@ -11,9 +11,9 @@ Local execution does not establish the required university-VM run or live Custom
 
 | Test | Journey | Status | SPRINT-09 | SPRINT-10 |
 | ----------------- | ---------------------------------------------------------------------------------------- | ------ | ----------- | ----------- |
-| [UAT-01](#uat-01) | A developer sends one request and sees the team's masking and redaction applied | Active | [Pass — Team-reported, local](#uat-01) | Not yet run |
-| [UAT-02](#uat-02) | A request carrying a blocked term is stopped before the provider answers | Active | [Pass — Team-reported, local](#uat-02) | Not yet run |
-| [UAT-03](#uat-03) | A client is refused a model it may not call and answered with a model it may use | Active | [Pass — Team-reported, local](#uat-03) | Not yet run |
+| [UAT-01](#uat-01) | A developer sends one request and sees the team's masking and redaction applied | Active | [Pass — Team-reported, local](#uat-01) | [No handoff](https://github.com/iteam7/gateway7/blob/d6b6cf2749c8f87516ca422f9fef9c9a4bf17786/reports/week-10/handoff-deviation.md#deviations) |
+| [UAT-02](#uat-02) | A request carrying a blocked term is stopped before the provider answers | Active | [Pass — Team-reported, local](#uat-02) | [No handoff](https://github.com/iteam7/gateway7/blob/d6b6cf2749c8f87516ca422f9fef9c9a4bf17786/reports/week-10/handoff-deviation.md#deviations) |
+| [UAT-03](#uat-03) | A client is refused a model it may not call and answered with a model it may use | Active | [Pass — Team-reported, local](#uat-03) | [No handoff](https://github.com/iteam7/gateway7/blob/d6b6cf2749c8f87516ca422f9fef9c9a4bf17786/reports/week-10/handoff-deviation.md#deviations) |
 
 The definitions retain their planned test account and model IDs.
 The contributor confirmed the observable results, but the local account, exact model IDs and commit were not separately supplied as execution evidence.
