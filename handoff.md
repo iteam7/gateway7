@@ -4,14 +4,18 @@ Gateway7 lets an application send text chat through a team's model-access rules 
 Start with the [synthetic quickstart](docs/quickstart.md) to see the request and answer filters without a provider account.
 
 The [Week 9 preparation](reports/week-09/README.md#handoff-preparation) records the starting point.
-The team reports sending the customer the recording of its 30 November 2026 local UAT run. The formal Sprint 10 handoff did not take place and no further meeting is planned. The local tag and commit were not captured. A separate deployed REL-10 run, customer receipt and acceptance remain unconfirmed. See the [Sprint 10 deviation](reports/week-10/handoff-deviation.md#deviations).
+The team sent the Customer the recording of its 30 November 2026 local UAT run and reports receiving a positive acknowledgement.
+On 3 December 2026 the team presented its final pitch and demonstrated all three active UAT journeys live to the Customer, who asked questions and gave positive feedback.
+See the [Sprint 10 demonstration report](reports/week-10/meeting-report.md#user-acceptance-tests).
+The exact demonstration commit, a separate run on deployed REL-10 and explicit acceptance of the release and handoff remain unconfirmed.
+No further Customer meeting is planned; see the [handoff deviation](reports/week-10/handoff-deviation.md#deviations).
 
 | Item | Status | Where it lives |
 | --- | --- | --- |
 | MVP and REL-10 | Release identification pending. Confirm the protected SemVer tag and its full commit against the deployed revision. | [Release record](docs/project-plan.md#rel-10) and [published releases](https://github.com/iteam7/gateway7/releases) |
 | Repository | Source, configuration examples and change history are public. | [Gateway7 repository](https://github.com/iteam7/gateway7) |
 | Deployment instructions | Operator guide available. | [Deployment](docs/deployment.md) |
-| Handoff UAT results | No verified REL-10 run for any of the three journeys. The 30 November local passes belong to Week 9. No customer verdict was supplied. | [Test definitions and run history](docs/user-acceptance-tests.md#the-tests) |
+| Handoff UAT results | All three journeys passed locally on 30 November and were demonstrated again at the 3 December pitch; the Customer gave positive feedback. No verified run on deployed REL-10 or explicit per-test verdict was supplied. | [Test definitions and run history](docs/user-acceptance-tests.md#the-tests), [pitch evidence](reports/week-10/meeting-report.md#user-acceptance-tests) |
 | Deployed data | Export, access, retention and deletion arrangements have not been confirmed. | Record agreed handling in the handoff decision. Private transfer details belong in the Week 10 Moodle wrapper under **For customer**. |
 | Product documentation | Run a synthetic example, configure a provider or write a plugin. | [User README](README.md), [setup](docs/setup.md) and [plugin authoring](docs/authoring.md) |
 | Dashboards and access | Operator instructions available. Private access delivery awaits confirmation. | [Monitoring](docs/observability.md) and **For customer** in the Week 10 Moodle wrapper |
