@@ -103,3 +103,15 @@ TODO
   No independent pitch recording, exact tested commit, formal handoff acceptance, deployment or private access transfer was verified.
   No private recording links or credentials were committed.
 - Team assessment: TODO
+
+## 2026-12-06 — REL-09 and final release preparation
+
+- Tool: ChatGPT with the GitHub connector.
+- Work: Compared the historical Sprint 9 product baseline against the current main commit, checked the package version and existing releases, and retried the failed Windows authoring job.
+  Prepared the dated 0.5.0 changelog and upgrade note in [PR #392](https://github.com/iteam7/gateway7/pull/392) and documented the release dependencies on the corresponding issues.
+- What worked: The comparison showed that the later main changes were documentation and evidence only.
+  All seven workflows on main succeeded after the failed-job rerun; the handoff PR also had seven passing workflows.
+- What did not work: The available GitHub connector does not provide tag creation or release publication operations, and a local Git network check could not resolve GitHub.
+  Left the changelog PR in draft and identified the manual publication steps instead of claiming nonexistent release tags.
+- Boundary: No release publication, VM deployment, final release-specific UAT, team approval or repository closeout is claimed by this preparation.
+- Team assessment: TODO
