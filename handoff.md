@@ -12,7 +12,7 @@ No further Customer meeting is planned; see the [handoff deviation](reports/week
 
 | Item | Status | Where it lives |
 | --- | --- | --- |
-| MVP and REL-10 | Release identification pending. Confirm the protected SemVer tag and its full commit against the deployed revision. | [Release record](docs/project-plan.md#rel-10) and [published releases](https://github.com/iteam7/gateway7/releases) |
+| MVP and REL-10 | Published on 6 December; protected tag v0.5.1 on commit `47784fb31b779a5dad4483394f4abd494e55bb4d`. All seven CI workflows passed on the tagged commit. Deployment of this exact revision remains unconfirmed. | [Release v0.5.1](https://github.com/iteam7/gateway7/releases/tag/v0.5.1), [release record](docs/project-plan.md#rel-10), [tagged source](https://github.com/iteam7/gateway7/tree/v0.5.1) |
 | Repository | Source, configuration examples and change history are public. | [Gateway7 repository](https://github.com/iteam7/gateway7) |
 | Deployment instructions | Operator guide available. | [Deployment](docs/deployment.md) |
 | Handoff UAT results | All three journeys passed locally on 30 November and were demonstrated again at the 3 December pitch; the Customer gave positive feedback. No verified run on deployed REL-10 or explicit per-test verdict was supplied. | [Test definitions and run history](docs/user-acceptance-tests.md#the-tests), [pitch evidence](reports/week-10/meeting-report.md#user-acceptance-tests) |
