@@ -2,8 +2,7 @@
 
 **Status:** Sprint 10 retrospective held, as confirmed by a team member on 6 December 2026.
 The actual velocity is zero because the sprint scheduled tasks only; see [SPRINT-10](../../docs/project-plan.md#sprint-10).
-The available repository and contributor records support the observations below. The meeting date, specific discussion, adopted actions and impact ratings were not supplied.
-The action table is a proposed reconciliation of existing closeout tasks, not invented meeting minutes.
+The observations and closeout outcomes below are based on the available repository records and the team member's confirmation. A team member also confirmed the shared professional-development decision recorded under Actions. The exact meeting date was not supplied.
 
 ## What Went Well
 
@@ -13,6 +12,7 @@ The action table is a proposed reconciliation of existing closeout tasks, not in
 | The v0.5.0 and v0.5.1 releases were published with protected tags, curated changelog entries and a distinct record of the final MVP ([REL-10](../../docs/project-plan.md#rel-10)). |
 | The isolated [lock-regeneration run](https://github.com/iteam7/gateway7/actions/runs/47664787503) overcame local registry failures and verified that the dependency set did not change. |
 | All seven automated workflows passed on the final tagged commit, and the final handoff record reached main through [PR #396](https://github.com/iteam7/gateway7/pull/396). |
+| The final repository closeout was completed: both sprint milestones were closed, unfinished issues were unscheduled, and the reviewed main commit passed all seven workflows ([#364](https://github.com/iteam7/gateway7/issues/364#issuecomment-7461781949)). |
 
 ## What Did Not
 
@@ -24,21 +24,21 @@ The action table is a proposed reconciliation of existing closeout tasks, not in
 
 ## Actions
 
-The following closeout actions reuse existing issue ownership and the final submission deadline.
-The impact ratings are proposals for team review.
+**Agreed team development goal:** Each team member will develop their skills in product promotion and marketing, communicating the product's value to the Customer, and IT product development more broadly. The team identified these areas as individual priorities for future professional growth. No specific training plan or completion date was supplied; this shared goal is not a task carried into another course sprint.
+
+The following issue-backed closeout actions retain their original owners and due date and record their latest known outcomes. Impact ratings reflect the importance of the closeout requirements, not a separately recorded team vote.
 There is no subsequent sprint; every new action has Carried: No.
 
 | Action | Owner | Impact | Reason | Carried |
 | --- | --- | --- | --- | --- |
-| Record the confirmed usability-data deletion and retire public references by 2026-12-06 ([#363](https://github.com/iteam7/gateway7/issues/363)). | iceberkut | High | The team confirmed deletion by 6 December; retain the sanitized record and record the actual deletion date in the private wrapper. | No |
-| Record the confirmed VM removal date and account for deployment verification by 2026-12-06 ([#365](https://github.com/iteam7/gateway7/issues/365)). | iceberkut | High | A team member confirmed that the VM has been removed; record the actual date privately without inferring deployment of the final tag. | No |
-| Reconcile open issues, milestones and final main checks by 2026-12-06 ([#364](https://github.com/iteam7/gateway7/issues/364)). | DeniBorsh | High | Freeze a navigable, checkable repository with unfinished work clearly identified. | No |
-| Assemble and submit the private wrapper and matching repository snapshot by 2026-12-06 ([#366](https://github.com/iteam7/gateway7/issues/366)). | ExFuseMe | High | Preserve the exact final submission and its private evidence. | No |
+| Record the confirmed usability-data deletion and retire public references by 2026-12-06 ([#363](https://github.com/iteam7/gateway7/issues/363)). | iceberkut | High | Deletion was confirmed by 6 December and public references were cleaned in [#374](https://github.com/iteam7/gateway7/pull/374); the actual deletion date belongs in the private wrapper. | No |
+| Record the confirmed VM removal date and account for deployment verification by 2026-12-06 ([#365](https://github.com/iteam7/gateway7/issues/365)). | iceberkut | High | VM removal was confirmed by 6 December; record the actual date privately without inferring deployment of the final tag. | No |
+| Reconcile open issues, milestones and final main checks by 2026-12-06 ([#364](https://github.com/iteam7/gateway7/issues/364)). | DeniBorsh | High | Completed according to the [closeout record](https://github.com/iteam7/gateway7/issues/364#issuecomment-7461781949); the submission must still use the post-merge main commit and its successful checks. | No |
+| Assemble and submit the private wrapper and matching repository snapshot by 2026-12-06 ([#366](https://github.com/iteam7/gateway7/issues/366)). | ExFuseMe | High | Submission remains unconfirmed; the PDF and ZIP must identify the same final main commit. | No |
 
 ## Carried Actions
 
-The [Sprint 9 retrospective](../week-09/sprint-retrospective.md#actions) marked its three proposed actions as Pending rather than confirming Carried: Yes.
-For completeness, this table reconciles those proposals against current evidence without retroactively asserting that they were adopted.
+The [Sprint 9 retrospective](../week-09/sprint-retrospective.md#actions) recorded three proposed actions with Pending carry status. Their outcomes are reconciled below against the available evidence; prior adoption was not confirmed.
 Unfinished previous actions are not repeated as new actions.
 
 | Action | Outcome |
