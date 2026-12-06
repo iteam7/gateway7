@@ -115,3 +115,15 @@ TODO
   Left the changelog PR in draft and identified the manual publication steps instead of claiming nonexistent release tags.
 - Boundary: No release publication, VM deployment, final release-specific UAT, team approval or repository closeout is claimed by this preparation.
 - Team assessment: TODO
+
+## 2026-12-06 — Published REL-09 record and final package metadata
+
+- Tool: ChatGPT with the GitHub connector, and the member's local GitHub CLI.
+- Work: Verified the published v0.5.0 release and created [PR #393](https://github.com/iteam7/gateway7/pull/393) for the actual release date, evidence boundaries and Sprint 9 velocity.
+  Prepared the package and runtime version bump in [draft PR #394](https://github.com/iteam7/gateway7/pull/394) without changing functionality.
+- Verification: Checked the release through GitHub, the original task-only milestone, and the repository's package-version and lock regeneration instructions.
+- What worked: The member's authenticated CLI supplied the release-publication operation that the connector lacks.
+- What did not work: Local network access could not resolve GitHub, and the connector cannot run uv against the checkout.
+  The generated lock and final product checks remain pending; no hand-edited lock was committed.
+- Boundary: The final tag, final release publication and university-VM deployment were not established by this preparation.
+- Team assessment: TODO
