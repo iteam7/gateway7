@@ -15,7 +15,8 @@ The [earlier accepted candidate stories](../../docs/decisions.md#dec-020) retain
 
 Remaining work includes the reported budget-control behavior, unresolved operating limits and the unfinished items in the [product backlog](https://github.com/iteam7/gateway7/issues).
 There is no subsequent sprint.
-The team confirmed that the final retrospective took place, the university VM was removed and the private usability repository, recordings and all team-controlled copies were deleted. The sanitized usability record is retained. The final repository closeout still requires verification before submission.
+The team confirmed that the final retrospective took place, the university VM was removed and the private usability repository, recordings and all team-controlled copies were deleted. The sanitized usability record is retained.
+The [final repository closeout](https://github.com/iteam7/gateway7/issues/364#issuecomment-7461781949) was completed: both sprint milestones were closed, unfinished issues were unscheduled and assignments were cleared with priorities retained. All seven workflows passed on [the reviewed main commit](https://github.com/iteam7/gateway7/commit/3c56e7d493d0c63766ee278e49bfe0896cfd0f08).
 
 ## Handoff results
 
@@ -55,7 +56,7 @@ The maintained [threshold record](../../docs/threshold-of-success.md) preserves 
 | REL-10 | [docs/project-plan.md#rel-10](../../docs/project-plan.md#rel-10), [v0.5.1 release](https://github.com/iteam7/gateway7/releases/tag/v0.5.1), [tagged source](https://github.com/iteam7/gateway7/tree/v0.5.1) and [CHANGELOG.md#051---2026-12-06](../../CHANGELOG.md#051---2026-12-06) |
 | Project reflection | [reports/week-10/reflection.md](reflection.md) |
 | User-facing README | [README.md](../../README.md) |
-| Final repository state | [Sprint 9](https://github.com/iteam7/gateway7/milestone/7), [Sprint 10](https://github.com/iteam7/gateway7/milestone/8), [open issues](https://github.com/iteam7/gateway7/issues), [pull requests](https://github.com/iteam7/gateway7/pulls); final closeout is tracked in [#364](https://github.com/iteam7/gateway7/issues/364). |
+| Final repository state | [Sprint 9](https://github.com/iteam7/gateway7/milestone/7), [Sprint 10](https://github.com/iteam7/gateway7/milestone/8), [open issues](https://github.com/iteam7/gateway7/issues), [pull requests](https://github.com/iteam7/gateway7/pulls); completion is recorded in [#364](https://github.com/iteam7/gateway7/issues/364#issuecomment-7461781949). |
 | Meeting script | [reports/week-10/meeting-script.md](meeting-script.md); the planned formal handoff script, not a reconstruction of the pitch |
 | Meeting report | [reports/week-10/meeting-report.md](meeting-report.md) and [missing formal handoff](handoff-deviation.md#deviations) |
 | Meeting transcript | No transcript or permission to publish one was supplied for the 4 December event; see [meeting metadata](meeting-report.md#metadata). |
@@ -63,8 +64,9 @@ The maintained [threshold record](../../docs/threshold-of-success.md) preserves 
 | AI usage | [reports/week-10/ai-usage.md](ai-usage.md) |
 | Repository evidence | [Handoff #391](https://github.com/iteam7/gateway7/pull/391), [REL-09 changelog #392](https://github.com/iteam7/gateway7/pull/392), [REL-09 record #393](https://github.com/iteam7/gateway7/pull/393), [version bump #394](https://github.com/iteam7/gateway7/pull/394), [final release record #396](https://github.com/iteam7/gateway7/pull/396); [link check](https://github.com/iteam7/gateway7/actions/workflows/lychee.yml), [Markdown check](https://github.com/iteam7/gateway7/actions/workflows/markdown.yml), [workflow check](https://github.com/iteam7/gateway7/actions/workflows/actionlint.yml), [product CI](https://github.com/iteam7/gateway7/actions/workflows/python.yml) and [main workflows](https://github.com/iteam7/gateway7/actions?query=branch%3Amain). |
 
-All seven workflows on the final product commit passed.
-The submission snapshot must use the final documentation-inclusive main commit and its own successful checks, not just the tagged product commit.
+All seven workflows on the final product commit and the reviewed documentation-inclusive [main commit](https://github.com/iteam7/gateway7/commit/3c56e7d493d0c63766ee278e49bfe0896cfd0f08) passed.
+The [closeout confirmation](https://github.com/iteam7/gateway7/issues/364#issuecomment-7461781949) records both closed milestones, unscheduled open issues with cleared Responsible and Accountable fields and retained priorities, and no open pull requests at closeout. A subsequent audit verified no open pull requests and no milestones or assignees on the 27 open issues before this documentation update.
+The submission snapshot must use the final documentation-inclusive main commit after all documentation changes are merged and its own successful checks are verified, not just the tagged product commit.
 The privacy cleanup in [PR #374](https://github.com/iteam7/gateway7/pull/374) retires the deleted private evidence destinations, preserves sanitized UT-01 results and removes the corresponding link-check exclusion.
 No new exclusion is introduced.
 
@@ -90,8 +92,8 @@ No new exclusion is introduced.
 - The Week 9 budget rejection remains an unresolved observation; no diagnosed cause or fix is asserted.
 - A team member confirmed on 6 December that the university VM had been removed. Deployment of the exact final tag before removal has not been verified, and the actual removal date still needs to be recorded in the private wrapper.
 - A team member confirmed on 6 December that the private usability repository, recordings and all team-controlled copies had been deleted. The former repository returned 404 through the previously authorized GitHub connection. The sanitized public results are retained; record the actual deletion date in the private wrapper.
-- A team member confirmed that the Sprint 10 retrospective took place. Its specific discussion, adopted actions and proposed next-project practices still require team confirmation.
-  The final issue/milestone state and the final snapshot CI must be checked before upload.
+- A team member confirmed that the Sprint 10 retrospective took place. The [retrospective](sprint-retrospective.md) records evidence-backed observations and the current outcomes of tracked actions; the exact meeting discussion and separately adopted actions were not recorded.
+- The repository closeout is recorded in [#364](https://github.com/iteam7/gateway7/issues/364#issuecomment-7461781949). Moodle submission remains unconfirmed ([#366](https://github.com/iteam7/gateway7/issues/366)); verify the checks on the final merged commit before taking the matching snapshot and uploading it with the private wrapper.
 
 ## Privacy
 
