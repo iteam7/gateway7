@@ -32,7 +32,7 @@ The recordings are never published.
 
 ## Private data and access
 
-The consent record, the identity mapping, the raw notes, the working analysis, and the test's filtered telemetry export are kept in the private `iteam7/gateway7-usability-data` repository.
+The consent record, the identity mapping, the raw notes, the working analysis, and the test's filtered telemetry export are kept in the private usability-data repository.
 Access is restricted to the team and the instructors and must be verified before data collection.
 An instructor unable to use GitHub receives a dated private text archive through Moodle.
 The session's telemetry uses a participant code, and its mapping to a person stays in that private repository.
