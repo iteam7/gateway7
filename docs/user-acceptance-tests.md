@@ -8,7 +8,7 @@ The rows record those Team-reported outcomes; the recording was not independentl
 Local execution does not establish the required university-VM run or live Customer observation; the [Sprint 9 report](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/README.md#deviations) records these deviations.
 
 On 6 December the contributor confirmed that the Customer acknowledged the 30 November recording positively.
-The contributor also confirmed that all three active journeys were demonstrated live to the Customer on 3 December during the final pitch.
+The contributor also confirmed that all three active journeys were demonstrated live to the Customer on 4 December during the final pitch.
 The Customer asked questions and gave positive feedback.
 See the [Sprint 10 demonstration report](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md#user-acceptance-tests) and [handoff deviation](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/handoff-deviation.md#deviations).
 The pitch's exact build and individual assertion results were not supplied. The final [v0.5.1 release](https://github.com/iteam7/gateway7/releases/tag/v0.5.1) was published on 6 December, after the pitch; a formal re-run on deployed REL-10 was not verified.

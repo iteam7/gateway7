@@ -92,7 +92,7 @@ TODO
 ## 2026-12-06 — Final Customer demonstration and handoff evidence
 
 - Tool: ChatGPT with the GitHub connector.
-- Work: Reconciled the team member's confirmation of the 30 November recording acknowledgement and the 3 December pitch with the Sprint 9 UAT record and the course's handoff, meeting and UAT requirements.
+- Work: Reconciled the team member's confirmation of the 30 November recording acknowledgement and the 4 December pitch with the Sprint 9 UAT record and the course's handoff, meeting and UAT requirements.
   Drafted the demonstration report and updated the handoff, deviation declaration, UAT index and Sprint 10 plan in [PR #391](https://github.com/iteam7/gateway7/pull/391).
 - Verification: Read the original evidence and course requirements, preserved the historical local UAT results and kept the planned meeting script unchanged.
   Compared the branch files and linked the new report and deviation to their committed versions.
@@ -166,4 +166,12 @@ TODO
   The public documents distinguish the date of member confirmation from the actual deletion dates required in the private wrapper.
 - Boundary: The member's statements support the closeout confirmation, not independent verification of every local or cloud copy.
   No final-tag deployment or per-test customer acceptance is inferred from the VM removal; the specific retrospective discussion and adopted actions still require team review.
+- Team assessment: TODO
+
+## 2026-12-06 — Correct the final pitch date
+
+- Tool: ChatGPT with the GitHub connector.
+- Work: A team member explicitly corrected the final pitch date to Friday, 4 December 2026. Updated the meeting report, handoff, UAT record, release plan, final report, reflection and retrospective to use that date; linked maintained documentation to the corrected evidence revision.
+- Verification: Reviewed the date-only correction and the corresponding evidence links. The 30 November local recording and 6 December release, VM removal and data-deletion dates are unchanged.
+- Boundary: No product code, release tag, customer verdict, deployment or UAT result was changed. The Moodle wrapper and snapshot must use the final merged commit.
 - Team assessment: TODO

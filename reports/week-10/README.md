@@ -8,7 +8,7 @@ The final product source is frozen at [v0.5.1](https://github.com/iteam7/gateway
 No new product behavior or dependency change was introduced after v0.5.0; the final package-version bump and release checks identify the MVP.
 
 The team recorded three successful local UAT journeys on 30 November and received positive acknowledgement of the video from the Customer.
-On 3 December the team demonstrated all three journeys again at the final pitch, answered Customer questions and received positive feedback.
+On 4 December the team demonstrated all three journeys again at the final pitch, answered Customer questions and received positive feedback.
 The separate formal Sprint 10 handoff and a run on deployed REL-10 were not established; neither positive feedback nor the automated checks is an explicit acceptance of the final release.
 The [Sprint 10 demonstration report](meeting-report.md) records the available evidence and the unresolved questions.
 The [earlier accepted candidate stories](../../docs/decisions.md#dec-020) retain their historical verdict; no new individual story verdict or story closure is inferred.
@@ -25,7 +25,7 @@ The Customer viewed the product demonstration and responded positively, but acce
 | Evidence | Build and result |
 | --- | --- |
 | [30 November local UAT](../week-09/meeting-report.md#user-acceptance-tests) | All three journeys were Team-reported passes on a local build whose exact commit was not captured. |
-| [3 December pitch](meeting-report.md#user-acceptance-tests) | All three journeys were demonstrated live by the Team to the Customer; the exact build and individual assertion results were not supplied. |
+| [4 December pitch](meeting-report.md#user-acceptance-tests) | All three journeys were demonstrated live by the Team to the Customer; the exact build and individual assertion results were not supplied. |
 | [Final MVP release](../../docs/project-plan.md#rel-10) | v0.5.1, [commit 47784fb31b779a5dad4483394f4abd494e55bb4d](https://github.com/iteam7/gateway7/commit/47784fb31b779a5dad4483394f4abd494e55bb4d), published on 6 December; all seven automated workflows passed on the tagged commit. |
 | Formal release-specific UAT | No verified run on deployed v0.5.1; see [the missing-handoff declaration](#deviations). |
 
@@ -58,7 +58,7 @@ The maintained [threshold record](../../docs/threshold-of-success.md) preserves 
 | Final repository state | [Sprint 9](https://github.com/iteam7/gateway7/milestone/7), [Sprint 10](https://github.com/iteam7/gateway7/milestone/8), [open issues](https://github.com/iteam7/gateway7/issues), [pull requests](https://github.com/iteam7/gateway7/pulls); final closeout is tracked in [#364](https://github.com/iteam7/gateway7/issues/364). |
 | Meeting script | [reports/week-10/meeting-script.md](meeting-script.md); the planned formal handoff script, not a reconstruction of the pitch |
 | Meeting report | [reports/week-10/meeting-report.md](meeting-report.md) and [missing formal handoff](handoff-deviation.md#deviations) |
-| Meeting transcript | No transcript or permission to publish one was supplied for the 3 December event; see [meeting metadata](meeting-report.md#metadata). |
+| Meeting transcript | No transcript or permission to publish one was supplied for the 4 December event; see [meeting metadata](meeting-report.md#metadata). |
 | Sprint retrospective | [reports/week-10/sprint-retrospective.md](sprint-retrospective.md) |
 | AI usage | [reports/week-10/ai-usage.md](ai-usage.md) |
 | Repository evidence | [Handoff #391](https://github.com/iteam7/gateway7/pull/391), [REL-09 changelog #392](https://github.com/iteam7/gateway7/pull/392), [REL-09 record #393](https://github.com/iteam7/gateway7/pull/393), [version bump #394](https://github.com/iteam7/gateway7/pull/394), [final release record #396](https://github.com/iteam7/gateway7/pull/396); [link check](https://github.com/iteam7/gateway7/actions/workflows/lychee.yml), [Markdown check](https://github.com/iteam7/gateway7/actions/workflows/markdown.yml), [workflow check](https://github.com/iteam7/gateway7/actions/workflows/actionlint.yml), [product CI](https://github.com/iteam7/gateway7/actions/workflows/python.yml) and [main workflows](https://github.com/iteam7/gateway7/actions?query=branch%3Amain). |
@@ -80,7 +80,7 @@ No new exclusion is introduced.
 ## Deviations
 
 - The [Sprint 9 review deviation](../week-09/README.md#deviations) records that the local demonstration was recorded on 30 November after the original deadline; REL-09 was published on 6 December.
-- The Customer viewed the recording and the 3 December pitch, where the team demonstrated all three journeys, but no separate formal handoff on the final deployed release was held.
+- The Customer viewed the recording and the 4 December pitch, where the team demonstrated all three journeys, but no separate formal handoff on the final deployed release was held.
   No further Customer meeting is planned.
   The [handoff deviation](handoff-deviation.md#deviations) and demonstration report preserve the available evidence instead.
 - Formal REL-10 [UAT-01](../../docs/user-acceptance-tests.md#uat-01), [UAT-02](../../docs/user-acceptance-tests.md#uat-02) and [UAT-03](../../docs/user-acceptance-tests.md#uat-03) are not verified: the pitch predates the final release and no separate run on that deployed build was supplied.
