@@ -1,0 +1,39 @@
+name: Regenerate release lock (temporary)
+
+on:
+  push:
+    branches: [352-regenerate-lock-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.12.23"
+          enable-cache: true
+      - name: Regenerate and verify the release lock
+        run: |
+          uv lock
+          uv lock --check
+          python - <<'PY'
+          import hashlib
+          import pathlib
+          import subprocess
+
+          before = subprocess.check_output(["git", "show", "HEAD:uv.lock"])
+          after = pathlib.Path("uv.lock").read_bytes()
+          old = b'name = "gateway7"\nversion = "0.5.0"'
+          new = b'name = "gateway7"\nversion = "0.5.1"'
+          assert before.count(old) == 1
+          assert after == before.replace(old, new), "Unexpected dependency or lock format change"
+          print("GENERATED_LOCK_SHA256=" + hashlib.sha256(after).hexdigest())
+          PY
+          git diff -- uv.lock
