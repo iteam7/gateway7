@@ -2,7 +2,7 @@
 
 **Status:** Sprint 10 retrospective held, as confirmed by a team member on 6 December 2026.
 The actual velocity is zero because the sprint scheduled tasks only; see [SPRINT-10](../../docs/project-plan.md#sprint-10).
-The observations and closeout outcomes below are based on the available repository records and the team member's confirmation. The exact meeting date, discussion and separately adopted actions were not recorded.
+The observations and closeout outcomes below are based on the available repository records and the team member's confirmation. A team member also confirmed the shared professional-development decision recorded under Actions. The exact meeting date was not supplied.
 
 ## What Went Well
 
@@ -23,6 +23,8 @@ The observations and closeout outcomes below are based on the available reposito
 | Release and sprint-closeout work accumulated near the submission deadline. | The recorded Sprint 9 release preparation was not published until 6 December; release, evidence and tracker-closeout dependencies were still open after the pitch. The underlying scheduling decisions were not recorded. |
 
 ## Actions
+
+**Agreed team development goal:** Each team member will develop their skills in product promotion and marketing, communicating the product's value to the Customer, and IT product development more broadly. The team identified these areas as individual priorities for future professional growth. No specific training plan or completion date was supplied; this shared goal is not a task carried into another course sprint.
 
 The following issue-backed closeout actions retain their original owners and due date and record their latest known outcomes. Impact ratings reflect the importance of the closeout requirements, not a separately recorded team vote.
 There is no subsequent sprint; every new action has Carried: No.

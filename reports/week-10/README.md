@@ -92,7 +92,7 @@ No new exclusion is introduced.
 - The Week 9 budget rejection remains an unresolved observation; no diagnosed cause or fix is asserted.
 - A team member confirmed on 6 December that the university VM had been removed. Deployment of the exact final tag before removal has not been verified, and the actual removal date still needs to be recorded in the private wrapper.
 - A team member confirmed on 6 December that the private usability repository, recordings and all team-controlled copies had been deleted. The former repository returned 404 through the previously authorized GitHub connection. The sanitized public results are retained; record the actual deletion date in the private wrapper.
-- A team member confirmed that the Sprint 10 retrospective took place. The [retrospective](sprint-retrospective.md) records evidence-backed observations and the current outcomes of tracked actions; the exact meeting discussion and separately adopted actions were not recorded.
+- A team member confirmed that the Sprint 10 retrospective took place. The [retrospective](sprint-retrospective.md#actions) records the team's shared development goal: each member will strengthen their skills in product promotion and marketing, communicating product value to the Customer, and IT product development. It also records the current outcomes of tracked closeout actions.
 - The repository closeout is recorded in [#364](https://github.com/iteam7/gateway7/issues/364#issuecomment-7461781949). Moodle submission remains unconfirmed ([#366](https://github.com/iteam7/gateway7/issues/366)); verify the checks on the final merged commit before taking the matching snapshot and uploading it with the private wrapper.
 
 ## Privacy
