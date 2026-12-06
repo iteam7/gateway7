@@ -14,5 +14,5 @@ The 3 December pitch provided live Customer-facing demonstration evidence but wa
 The exact tested tag and commit, university-VM environment, full per-test assertions, explicit per-test verdicts and acceptance of the complete handoff were not confirmed.
 No further Customer meeting is planned.
 The three formal REL-10 UAT checks therefore remain unverified; the [UAT record](../../docs/user-acceptance-tests.md#the-tests) preserves this distinction.
-When REL-10 is published, record Checked UATs as None unless a run on that release is separately verified.
+REL-10 was published on 6 December as [v0.5.1](https://github.com/iteam7/gateway7/releases/tag/v0.5.1), after the 3 December pitch. The final tagged commit passed all seven automated CI workflows, but the exact release was not established as the demonstrated build. The [release record](../../docs/project-plan.md#rel-10) therefore records Checked UATs as None. University-VM deployment of the tagged version remains unconfirmed.
 The [handoff document](../../handoff.md) lists the available deliverables and outstanding evidence.
