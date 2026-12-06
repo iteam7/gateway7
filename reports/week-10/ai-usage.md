@@ -139,3 +139,19 @@ TODO
 - What worked: GitHub's runner resolved the unchanged dependency set when the member's local network and cache could not.
 - Boundary: The final release and deployment still need their own verification.
 - Team assessment: TODO
+
+## 2026-12-06 — Final release and submission evidence
+
+- Tool: ChatGPT with the GitHub connector, GitHub Actions and the member's local GitHub CLI.
+- Work: Verified the published v0.5.1 release, protected tag, all seven successful workflows on the tagged commit, and the documentation-only changes after the tag.
+  Merged the independently reviewed final release and handoff record in [PR #396](https://github.com/iteam7/gateway7/pull/396).
+  Closed the eight remaining Dependabot pull requests without merging to preserve the code freeze.
+  Prepared the [reflection](https://github.com/iteam7/gateway7/pull/397), [retrospective](https://github.com/iteam7/gateway7/pull/398) and [final report](https://github.com/iteam7/gateway7/pull/399) from existing project records and course requirements.
+- Verification: Checked the actual release and commit history, preserved the existing threshold verdicts and distinguished Customer feedback on the pitch from a formal final-release UAT.
+  Used existing issue ownership and actual review and contribution records; the retrospective's action ratings and next-project practices await human confirmation.
+  Confirmed that the private usability repository still exists without inspecting its private contents.
+- What worked: Direct repository evidence supported the release, code freeze, previous test outcomes and the final documentation index.
+- What did not work: The available evidence does not establish a separate final retrospective, the private data deletion, VM shutdown or release deployment.
+  Those facts and final tracker cleanup remain open rather than being inferred.
+- Boundary: The report is a review draft, not a claim that the final submission was uploaded or that all requirements were met.
+- Team assessment: TODO
