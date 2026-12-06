@@ -15,7 +15,7 @@ The [earlier accepted candidate stories](../../docs/decisions.md#dec-020) retain
 
 Remaining work includes the reported budget-control behavior, unresolved operating limits and the unfinished items in the [product backlog](https://github.com/iteam7/gateway7/issues).
 There is no subsequent sprint.
-The team confirmed that the final retrospective took place and that the university VM has been removed. The final repository and private-data closeout still require verification before submission.
+The team confirmed that the final retrospective took place, the university VM was removed and the private usability repository, recordings and all team-controlled copies were deleted. The sanitized usability record is retained. The final repository closeout still requires verification before submission.
 
 ## Handoff results
 
@@ -65,8 +65,8 @@ The maintained [threshold record](../../docs/threshold-of-success.md) preserves 
 
 All seven workflows on the final product commit passed.
 The submission snapshot must use the final documentation-inclusive main commit and its own successful checks, not just the tagged product commit.
-The existing private-evidence link-check exclusion must be removed with the privacy cleanup tracked in [#363](https://github.com/iteam7/gateway7/issues/363); it existed because access to the private research evidence required authentication.
-No new exclusion is proposed.
+The privacy cleanup in [PR #374](https://github.com/iteam7/gateway7/pull/374) retires the deleted private evidence destinations, preserves sanitized UT-01 results and removes the corresponding link-check exclusion.
+No new exclusion is introduced.
 
 ## Contribution
 
@@ -89,12 +89,11 @@ No new exclusion is proposed.
   They provide the durable onboarding and preparation artifacts without representing the script as the actual pitch agenda.
 - The Week 9 budget rejection remains an unresolved observation; no diagnosed cause or fix is asserted.
 - A team member confirmed on 6 December that the university VM had been removed. Deployment of the exact final tag before removal has not been verified, and the actual removal date still needs to be recorded in the private wrapper.
-- Complete team-controlled private usability-data deletion remains unconfirmed at this evidence checkpoint.
-  Record the actual deletion outcome and date in the private wrapper before submission; do not certify work that was not carried out.
+- A team member confirmed on 6 December that the private usability repository, recordings and all team-controlled copies had been deleted. The former repository returned 404 through the previously authorized GitHub connection. The sanitized public results are retained; record the actual deletion date in the private wrapper.
 - A team member confirmed that the Sprint 10 retrospective took place. Its specific discussion, adopted actions and proposed next-project practices still require team confirmation.
   The final issue/milestone state and the final snapshot CI must be checked before upload.
 
 ## Privacy
 
 No private-only material was committed in the reviewed Week 10 public documentation changes; recording links, real access values and raw participant data are excluded.
-The private Moodle wrapper must carry the actual deletion and VM-shutdown confirmations and any permitted private recording reference.
+The private Moodle wrapper must record the actual deletion and VM-removal dates, the team's confirmations and any permitted private customer-demo recording reference.
