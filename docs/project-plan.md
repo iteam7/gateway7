@@ -265,9 +265,9 @@ The Customer takes over the MVP on a tagged release, with its limitations, verif
 
 The contributor confirmed that the Customer positively acknowledged the 30 November recording and watched the final pitch and live product demonstration on 4 December.
 All three active UAT journeys were demonstrated, and the Customer asked questions and gave positive feedback.
-See the [Sprint 10 demonstration report](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md).
+See the [Sprint 10 demonstration report](https://github.com/iteam7/gateway7/blob/b50d2bd4788b93a374b3908e777874c3ed929770/reports/week-10/meeting-report.md).
 The exact pitch build, a formal UAT re-run on deployed REL-10 and explicit handoff acceptance remain unverified.
-No further Customer meeting is planned; see the [handoff deviation](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/handoff-deviation.md#deviations).
+No further Customer meeting is planned; see the [handoff deviation](https://github.com/iteam7/gateway7/blob/b50d2bd4788b93a374b3908e777874c3ed929770/reports/week-10/handoff-deviation.md#deviations).
 The final MVP release was published on 6 December 2026 after the pitch. It is not the build identified by the earlier demonstration.
 The final product source is frozen at the protected tag `v0.5.1`.
 The deployment of that exact build to the university VM has not been confirmed.
