@@ -236,10 +236,24 @@ A finding-driven fix stays conditional on actual triage, a linked story and acce
 The [UAT record](user-acceptance-tests.md) distinguishes those Team-reported results from university-VM execution and Customer acceptance.
 The local build's commit was not captured; recipient feedback was pending at that checkpoint.
 The [Week 9 report](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/README.md) records the execution differences and remaining evidence.
-Actual Velocity, unfinished-issue disposition and milestone closure remain pending the sprint close.
-The [release preparation](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/release-preparation.md) describes the upgrade and the remaining publication sequence; the empty release heading below does not claim a published tag.
+**Actual Velocity:** 0; SPRINT-09 contained tasks only and no completed scheduled story points.
+
+The [release preparation](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/release-preparation.md) records the historical upgrade preparation.
+REL-09 was published on 6 December, after the Sprint 9 deadline, on the verified main commit `95200caf17ff858ef79fd32a61bc50891f73716b`.
+Its exact revision is not established as the build used in the 30 November local UAT.
+The later Customer acknowledgement is recorded in the Sprint 10 demonstration report.
+Unfinished work remains open; its final unscheduling and milestone closure are separate closeout steps.
 
 #### REL-09
+
+- **Released:** [v0.5.0](https://github.com/iteam7/gateway7/releases/tag/v0.5.0) on 2026-12-06.
+- **Checked QRs:** None; no new Sprint 9 quality requirement test result was recorded. See the [Quality Requirement Testing Plan](#quality-requirement-testing-plan).
+- **Checked UATs:**
+  - [UAT-01](user-acceptance-tests.md#uat-01), SPRINT-09.
+  - [UAT-02](user-acceptance-tests.md#uat-02), SPRINT-09.
+  - [UAT-03](user-acceptance-tests.md#uat-03), SPRINT-09.
+
+The three UAT results are Team-reported local passes on 30 November, not verification of deployed v0.5.0.
 
 ### SPRINT-10
 
