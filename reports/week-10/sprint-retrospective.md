@@ -30,7 +30,7 @@ There is no subsequent sprint; every new action has Carried: No.
 
 | Action | Owner | Impact | Reason | Carried |
 | --- | --- | --- | --- | --- |
-| Confirm deletion of team-controlled usability data and retire public references by 2026-12-06 ([#363](https://github.com/iteam7/gateway7/issues/363)). | iceberkut | High | Preserve sanitized evidence without retaining private research data. | No |
+| Record the confirmed usability-data deletion and retire public references by 2026-12-06 ([#363](https://github.com/iteam7/gateway7/issues/363)). | iceberkut | High | The team confirmed deletion by 6 December; retain the sanitized record and record the actual deletion date in the private wrapper. | No |
 | Record the confirmed VM removal date and account for deployment verification by 2026-12-06 ([#365](https://github.com/iteam7/gateway7/issues/365)). | iceberkut | High | A team member confirmed that the VM has been removed; record the actual date privately without inferring deployment of the final tag. | No |
 | Reconcile open issues, milestones and final main checks by 2026-12-06 ([#364](https://github.com/iteam7/gateway7/issues/364)). | DeniBorsh | High | Freeze a navigable, checkable repository with unfinished work clearly identified. | No |
 | Assemble and submit the private wrapper and matching repository snapshot by 2026-12-06 ([#366](https://github.com/iteam7/gateway7/issues/366)). | ExFuseMe | High | Preserve the exact final submission and its private evidence. | No |
