@@ -1,8 +1,8 @@
 # Sprint 10 retrospective
 
-**Status:** Evidence-based closeout draft for team confirmation.
+**Status:** Sprint 10 retrospective held, as confirmed by a team member on 6 December 2026.
 The actual velocity is zero because the sprint scheduled tasks only; see [SPRINT-10](../../docs/project-plan.md#sprint-10).
-The available repository and contributor records support the observations below, but no separate Sprint 10 retrospective discussion, adopted actions or impact ratings were supplied.
+The available repository and contributor records support the observations below. The meeting date, specific discussion, adopted actions and impact ratings were not supplied.
 The action table is a proposed reconciliation of existing closeout tasks, not invented meeting minutes.
 
 ## What Went Well
@@ -31,7 +31,7 @@ There is no subsequent sprint; every new action has Carried: No.
 | Action | Owner | Impact | Reason | Carried |
 | --- | --- | --- | --- | --- |
 | Confirm deletion of team-controlled usability data and retire public references by 2026-12-06 ([#363](https://github.com/iteam7/gateway7/issues/363)). | iceberkut | High | Preserve sanitized evidence without retaining private research data. | No |
-| Account for deployment verification and shut down the university VM by 2026-12-06 ([#365](https://github.com/iteam7/gateway7/issues/365)). | iceberkut | High | Resolve the outstanding operational closeout and record its actual date. | No |
+| Record the confirmed VM removal date and account for deployment verification by 2026-12-06 ([#365](https://github.com/iteam7/gateway7/issues/365)). | iceberkut | High | A team member confirmed that the VM has been removed; record the actual date privately without inferring deployment of the final tag. | No |
 | Reconcile open issues, milestones and final main checks by 2026-12-06 ([#364](https://github.com/iteam7/gateway7/issues/364)). | DeniBorsh | High | Freeze a navigable, checkable repository with unfinished work clearly identified. | No |
 | Assemble and submit the private wrapper and matching repository snapshot by 2026-12-06 ([#366](https://github.com/iteam7/gateway7/issues/366)). | ExFuseMe | High | Preserve the exact final submission and its private evidence. | No |
 
@@ -43,6 +43,6 @@ Unfinished previous actions are not repeated as new actions.
 
 | Action | Outcome |
 | --- | --- |
-| [Verify that the university VM serves the tagged REL-10 build before the handoff and record the deployed commit privately by Week 10](../week-09/sprint-retrospective.md#actions). | Not done: the tag exists, but deployment of the tagged revision has not been confirmed. |
+| [Verify that the university VM serves the tagged REL-10 build before the handoff and record the deployed commit privately by Week 10](../week-09/sprint-retrospective.md#actions). | Not done: the tag exists and the VM was subsequently reported removed, but deployment of the tagged revision has not been confirmed. |
 | [Run the three active acceptance tests on REL-10 and record the actual runner and result by Week 10](../week-09/sprint-retrospective.md#actions). | Not done: the three journeys were demonstrated on 3 December, before the final release, and no separate run on deployed REL-10 was verified. |
 | [Update the handoff and test record from the actual outcomes by Week 10](../week-09/sprint-retrospective.md#actions). | Done for the available evidence: [PR #396](https://github.com/iteam7/gateway7/pull/396) records the release, earlier results and limitations. Missing release-specific acceptance remains explicitly unverified. |

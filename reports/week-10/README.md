@@ -15,7 +15,7 @@ The [earlier accepted candidate stories](../../docs/decisions.md#dec-020) retain
 
 Remaining work includes the reported budget-control behavior, unresolved operating limits and the unfinished items in the [product backlog](https://github.com/iteam7/gateway7/issues).
 There is no subsequent sprint.
-The final repository and private handoff closeout still require verification before submission.
+The team confirmed that the final retrospective took place and that the university VM has been removed. The final repository and private-data closeout still require verification before submission.
 
 ## Handoff results
 
@@ -88,9 +88,10 @@ No new exclusion is proposed.
 - The user-facing README and planned handoff script were not merged before the pitch.
   They provide the durable onboarding and preparation artifacts without representing the script as the actual pitch agenda.
 - The Week 9 budget rejection remains an unresolved observation; no diagnosed cause or fix is asserted.
-- University-VM deployment of the tagged version and shutdown, and complete team-controlled private usability-data deletion, remain unconfirmed at this evidence checkpoint.
-  Record their actual outcomes and dates in the private wrapper before submission; do not certify work that was not carried out.
-- The retrospective and proposed next-project practices require team confirmation.
+- A team member confirmed on 6 December that the university VM had been removed. Deployment of the exact final tag before removal has not been verified, and the actual removal date still needs to be recorded in the private wrapper.
+- Complete team-controlled private usability-data deletion remains unconfirmed at this evidence checkpoint.
+  Record the actual deletion outcome and date in the private wrapper before submission; do not certify work that was not carried out.
+- A team member confirmed that the Sprint 10 retrospective took place. Its specific discussion, adopted actions and proposed next-project practices still require team confirmation.
   The final issue/milestone state and the final snapshot CI must be checked before upload.
 
 ## Privacy
