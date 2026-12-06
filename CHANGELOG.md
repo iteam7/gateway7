@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-06
+
+### Changed
+
+- Publish the final Gateway7 package as version 0.5.1. Product behavior and dependencies are unchanged from 0.5.0.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added
@@ -172,7 +178,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The one-command demonstration's plugin-installation check now passes on Windows, where it compared backslash paths with POSIX paths.
 - The documented test command no longer errors on Windows, where one case's generated test ID exceeded the environment-variable size limit.
 
-[Unreleased]: https://github.com/iteam7/gateway7/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/iteam7/gateway7/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/iteam7/gateway7/tree/v0.5.1
 [0.5.0]: https://github.com/iteam7/gateway7/tree/v0.5.0
 [0.4.0]: https://github.com/iteam7/gateway7/releases/tag/v0.4.0
 [0.3.0]: https://github.com/iteam7/gateway7/releases/tag/v0.3.0
