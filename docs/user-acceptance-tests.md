@@ -4,16 +4,23 @@ A user acceptance test checks whether the deployed product supports one end-to-e
 The record is public; the test account, the deployed address and its credential are in the private Moodle submission.
 The three initial definitions were prepared before the recorded demonstration.
 On 30 November 2026, the contributor confirmed that the real request/response checks below passed in a local demonstration sent to the professor for review.
-The rows record those Team-reported outcomes; the recording was not independently reviewed for this record, its exact build commit was not captured, recipient feedback is pending and no Customer verdict has been supplied.
+The rows record those Team-reported outcomes; the recording was not independently reviewed for this record, its exact build commit was not captured, no Customer verdict was supplied when the Sprint 9 record was written.
 Local execution does not establish the required university-VM run or live Customer observation; the [Sprint 9 report](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/README.md#deviations) records these deviations.
+
+On 6 December the contributor confirmed that the Customer acknowledged the 30 November recording positively.
+The contributor also confirmed that all three active journeys were demonstrated live to the Customer on 3 December during the final pitch.
+The Customer asked questions and gave positive feedback.
+See the [Sprint 10 demonstration report](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md#user-acceptance-tests) and [handoff deviation](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/handoff-deviation.md#deviations).
+The pitch's exact build and individual assertion results were not supplied, and a formal re-run on deployed REL-10 was not verified.
+The index distinguishes the demonstrated journeys from formal UAT results; the historical Sprint 9 run tables remain unchanged.
 
 ## The Tests
 
 | Test | Journey | Status | SPRINT-09 | SPRINT-10 |
 | ----------------- | ---------------------------------------------------------------------------------------- | ------ | ----------- | ----------- |
-| [UAT-01](#uat-01) | A developer sends one request and sees the team's masking and redaction applied | Active | [Pass — Team-reported, local](#uat-01) | Not yet run |
-| [UAT-02](#uat-02) | A request carrying a blocked term is stopped before the provider answers | Active | [Pass — Team-reported, local](#uat-02) | Not yet run |
-| [UAT-03](#uat-03) | A client is refused a model it may not call and answered with a model it may use | Active | [Pass — Team-reported, local](#uat-03) | Not yet run |
+| [UAT-01](#uat-01) | A developer sends one request and sees the team's masking and redaction applied | Active | [Pass — Team-reported, local](#uat-01) | [Demonstrated; REL-10 unverified](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md#user-acceptance-tests) |
+| [UAT-02](#uat-02) | A request carrying a blocked term is stopped before the provider answers | Active | [Pass — Team-reported, local](#uat-02) | [Demonstrated; REL-10 unverified](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md#user-acceptance-tests) |
+| [UAT-03](#uat-03) | A client is refused a model it may not call and answered with a model it may use | Active | [Pass — Team-reported, local](#uat-03) | [Demonstrated; REL-10 unverified](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md#user-acceptance-tests) |
 
 The definitions retain their planned test account and model IDs.
 The contributor confirmed the observable results, but the local account, exact model IDs and commit were not separately supplied as execution evidence.

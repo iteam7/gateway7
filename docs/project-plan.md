@@ -234,7 +234,7 @@ A finding-driven fix stays conditional on actual triage, a linked story and acce
 
 **30 November evidence checkpoint.** The contributor reported three successful real-request checks in a local recorded demonstration sent to the professor for review.
 The [UAT record](user-acceptance-tests.md) distinguishes those Team-reported results from university-VM execution and Customer acceptance.
-The local build's commit was not captured; recipient feedback is pending and no Customer verdict has been supplied.
+The local build's commit was not captured; recipient feedback was pending at that checkpoint.
 The [Week 9 report](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/README.md) records the execution differences and remaining evidence.
 Actual Velocity, unfinished-issue disposition and milestone closure remain pending the sprint close.
 The [release preparation](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/release-preparation.md) describes the upgrade and the remaining publication sequence; the empty release heading below does not claim a published tag.
@@ -243,10 +243,18 @@ The [release preparation](https://github.com/iteam7/gateway7/blob/a0a00a1f560650
 
 ### SPRINT-10
 
-Provisional goal: the Customer takes over the deployed MVP on a tagged release, and the team hands over the product with its limitations, its evidence and its open issues.
+The Customer takes over the MVP on a tagged release, with its limitations, verification evidence and open issues documented for independent operation.
 
 - **Due:** 2026-12-06
 - **Sprint Backlog:** [the issues scheduled into SPRINT-10](https://github.com/iteam7/gateway7/milestone/8)
+- **Planned Velocity:** 0; the sprint schedules tasks only, with no selected story points.
+
+The contributor confirmed that the Customer positively acknowledged the 30 November recording and watched the final pitch and live product demonstration on 3 December.
+All three active UAT journeys were demonstrated, and the Customer asked questions and gave positive feedback.
+See the [Sprint 10 demonstration report](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md).
+The exact pitch build, a formal UAT re-run on deployed REL-10 and explicit handoff acceptance remain unverified.
+No further Customer meeting is planned; see the [handoff deviation](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/handoff-deviation.md#deviations).
+When REL-10 is published, record Checked UATs as None unless a run on that release is separately verified.
 
 #### REL-10
 
