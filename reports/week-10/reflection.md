@@ -52,7 +52,7 @@ Keep a reproducible lock-regeneration procedure and check that its diff contains
 
 ## Lesson 5
 
-**What happened:** The 30 November local recording and 3 December pitch gave useful customer feedback, but the exact demonstrated commit was not recorded.
+**What happened:** The 30 November local recording and 4 December pitch gave useful customer feedback, but the exact demonstrated commit was not recorded.
 The [Sprint 10 demonstration report](meeting-report.md) and [handoff deviation](handoff-deviation.md#deviations) distinguish these demonstrations from the final v0.5.1 release, which was published afterwards.
 
 **Lesson:** A release, its deployment and the customer-facing evidence form one chain.

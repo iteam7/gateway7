@@ -18,7 +18,7 @@ The action table is a proposed reconciliation of existing closeout tasks, not in
 
 | Problem | Root cause |
 | --- | --- |
-| The formal REL-10 handoff and release-specific UAT results could not be established. | The final release was published after the 3 December pitch; the exact demonstrated build and explicit release-specific customer verdicts were not captured. |
+| The formal REL-10 handoff and release-specific UAT results could not be established. | The final release was published after the 4 December pitch; the exact demonstrated build and explicit release-specific customer verdicts were not captured. |
 | Local lock regeneration failed repeatedly. | Requests to the package registry timed out, and offline resolution lacked required cached metadata. |
 | Release and sprint-closeout work accumulated near the submission deadline. | The recorded Sprint 9 release preparation was not published until 6 December; release, evidence and tracker-closeout dependencies were still open after the pitch. The underlying scheduling decisions were not recorded. |
 
@@ -44,5 +44,5 @@ Unfinished previous actions are not repeated as new actions.
 | Action | Outcome |
 | --- | --- |
 | [Verify that the university VM serves the tagged REL-10 build before the handoff and record the deployed commit privately by Week 10](../week-09/sprint-retrospective.md#actions). | Not done: the tag exists and the VM was subsequently reported removed, but deployment of the tagged revision has not been confirmed. |
-| [Run the three active acceptance tests on REL-10 and record the actual runner and result by Week 10](../week-09/sprint-retrospective.md#actions). | Not done: the three journeys were demonstrated on 3 December, before the final release, and no separate run on deployed REL-10 was verified. |
+| [Run the three active acceptance tests on REL-10 and record the actual runner and result by Week 10](../week-09/sprint-retrospective.md#actions). | Not done: the three journeys were demonstrated on 4 December, before the final release, and no separate run on deployed REL-10 was verified. |
 | [Update the handoff and test record from the actual outcomes by Week 10](../week-09/sprint-retrospective.md#actions). | Done for the available evidence: [PR #396](https://github.com/iteam7/gateway7/pull/396) records the release, earlier results and limitations. Missing release-specific acceptance remains explicitly unverified. |

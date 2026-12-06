@@ -263,11 +263,11 @@ The Customer takes over the MVP on a tagged release, with its limitations, verif
 - **Sprint Backlog:** [the issues scheduled into SPRINT-10](https://github.com/iteam7/gateway7/milestone/8)
 - **Planned Velocity:** 0; the sprint schedules tasks only, with no selected story points.
 
-The contributor confirmed that the Customer positively acknowledged the 30 November recording and watched the final pitch and live product demonstration on 3 December.
+The contributor confirmed that the Customer positively acknowledged the 30 November recording and watched the final pitch and live product demonstration on 4 December.
 All three active UAT journeys were demonstrated, and the Customer asked questions and gave positive feedback.
-See the [Sprint 10 demonstration report](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md).
+See the [Sprint 10 demonstration report](https://github.com/iteam7/gateway7/blob/b50d2bd4788b93a374b3908e777874c3ed929770/reports/week-10/meeting-report.md).
 The exact pitch build, a formal UAT re-run on deployed REL-10 and explicit handoff acceptance remain unverified.
-No further Customer meeting is planned; see the [handoff deviation](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/handoff-deviation.md#deviations).
+No further Customer meeting is planned; see the [handoff deviation](https://github.com/iteam7/gateway7/blob/b50d2bd4788b93a374b3908e777874c3ed929770/reports/week-10/handoff-deviation.md#deviations).
 The final MVP release was published on 6 December 2026 after the pitch. It is not the build identified by the earlier demonstration.
 The final product source is frozen at the protected tag `v0.5.1`.
 The deployment of that exact build to the university VM has not been confirmed.
@@ -278,7 +278,7 @@ The deployment of that exact build to the university VM has not been confirmed.
 
 - **Released:** [v0.5.1](https://github.com/iteam7/gateway7/releases/tag/v0.5.1) on 2026-12-06.
 - **Checked QRs:** None; no new Sprint 10 requirement-specific result was recorded in the quality plan. See the [Quality Requirement Testing Plan](#quality-requirement-testing-plan).
-- **Checked UATs:** None; all three journeys were demonstrated on 3 December, but a formal re-run on deployed v0.5.1 was not verified. See the [UAT record](user-acceptance-tests.md#the-tests).
+- **Checked UATs:** None; all three journeys were demonstrated on 4 December, but a formal re-run on deployed v0.5.1 was not verified. See the [UAT record](user-acceptance-tests.md#the-tests).
 
 The protected final release identifies [commit 47784fb31b779a5dad4483394f4abd494e55bb4d](https://github.com/iteam7/gateway7/commit/47784fb31b779a5dad4483394f4abd494e55bb4d). The release candidate passed all seven CI workflows, including [Python checks](https://github.com/iteam7/gateway7/actions/runs/47665865401), [quality requirements](https://github.com/iteam7/gateway7/actions/runs/47665865430), and [installed plugin authoring](https://github.com/iteam7/gateway7/actions/runs/47665865361). These automated checks do not substitute for a customer acceptance test or VM deployment.
 
