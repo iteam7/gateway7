@@ -88,3 +88,18 @@ TODO
 - Boundary: Used public repository evidence for the PRs.
   The retrospective still needs team confirmation and actual velocity. No release, rollout, Customer acceptance or VM shutdown was verified.
 - Team assessment: TODO
+
+## 2026-12-06 — Final Customer demonstration and handoff evidence
+
+- Tool: ChatGPT with the GitHub connector.
+- Work: Reconciled the team member's confirmation of the 30 November recording acknowledgement and the 3 December pitch with the Sprint 9 UAT record and the course's handoff, meeting and UAT requirements.
+  Drafted the demonstration report and updated the handoff, deviation declaration, UAT index and Sprint 10 plan in [PR #391](https://github.com/iteam7/gateway7/pull/391).
+- Verification: Read the original evidence and course requirements, preserved the historical local UAT results and kept the planned meeting script unchanged.
+  Compared the branch files and linked the new report and deviation to their committed versions.
+  The PR's automated checks were triggered; their final outcome still requires review.
+- What worked: Direct GitHub reads and the member's clarification distinguished the live demonstration from the still-unverified release-specific acceptance checks.
+- What did not work: An initial exact-text replacement did not match the existing handoff paragraph; it was stopped before writing, the file was read again, and the replacement was corrected.
+- Boundary: The member's account is the source of the Customer feedback.
+  No independent pitch recording, exact tested commit, formal handoff acceptance, deployment or private access transfer was verified.
+  No private recording links or credentials were committed.
+- Team assessment: TODO
