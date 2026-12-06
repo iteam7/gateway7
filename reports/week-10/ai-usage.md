@@ -155,3 +155,15 @@ TODO
   Those facts and final tracker cleanup remain open rather than being inferred.
 - Boundary: The report is a review draft, not a claim that the final submission was uploaded or that all requirements were met.
 - Team assessment: TODO
+
+## 2026-12-06 — Confirm final retrospective, VM removal and data deletion
+
+- Tool: ChatGPT with the GitHub connector.
+- Work: Recorded the team member's confirmations that the Sprint 10 retrospective took place, the university VM was removed and the private usability repository, recordings and all team-controlled copies were deleted.
+  Updated the cleanup, handoff, retrospective and final report drafts.
+- Verification: The former private repository returned 404 through the connection that had previously verified access.
+  Retained the sanitized UT-01 results and removed the private link-check exclusion in [PR #374](https://github.com/iteam7/gateway7/pull/374).
+  The public documents distinguish the date of member confirmation from the actual deletion dates required in the private wrapper.
+- Boundary: The member's statements support the closeout confirmation, not independent verification of every local or cloud copy.
+  No final-tag deployment or per-test customer acceptance is inferred from the VM removal; the specific retrospective discussion and adopted actions still require team review.
+- Team assessment: TODO
