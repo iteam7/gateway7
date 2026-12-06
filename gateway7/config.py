@@ -26,6 +26,7 @@ from gateway7.plugin_diagnostics import PluginDiagnosticError, diagnostic, valid
 MAX_CONFIG_BYTES = 1_048_576
 MAX_CONFIG_NODES = 10_000
 MAX_CONFIG_DEPTH = 64
+MAX_REQUEST_BODY_BYTES = 10 * 1024 * 1024
 
 InstanceName = Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")]
 
@@ -126,7 +127,7 @@ class ProviderConfig(StrictConfig):
 class LimitsConfig(StrictConfig):
     request_timeout_seconds: float = Field(default=10.0, gt=0, le=300, allow_inf_nan=False)
     hook_timeout_seconds: float = Field(default=2.0, gt=0, le=300, allow_inf_nan=False)
-    max_body_bytes: int = Field(default=65536, ge=1, le=10 * 1024 * 1024)
+    max_body_bytes: int = Field(default=MAX_REQUEST_BODY_BYTES, ge=1, le=MAX_REQUEST_BODY_BYTES)
     max_concurrent_requests: int = Field(default=64, ge=1, le=10000)
 
 
@@ -208,11 +209,24 @@ class AuthConfig(StrictConfig):
 
 
 class GatewayConfig(StrictConfig):
+    grafana_url: str | None = Field(default=None, max_length=2048)
     provider: ProviderConfig = Field(default_factory=ProviderConfig)
     limits: LimitsConfig = Field(default_factory=LimitsConfig)
     plugins: dict[InstanceName, PluginConfig] = Field(default_factory=dict)
     middleware: list[InstanceName] = Field(default_factory=list)
     auth: AuthConfig = Field(default_factory=AuthConfig)
+
+    @field_validator("grafana_url")
+    @classmethod
+    def validate_dashboard_link(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        # Keep only absolute dashboard paths. Credentials and query tokens never enter state.
+        if not re.fullmatch(
+            r"https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~/-]*)?", value
+        ):
+            raise ValueError("Expected an HTTP(S) dashboard URL without credentials or query")
+        return value
 
     @model_validator(mode="after")
     def real_providers_require_authentication(self) -> "GatewayConfig":

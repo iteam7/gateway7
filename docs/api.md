@@ -287,7 +287,7 @@ The authoritative closed shapes are in `gateway7/responses_models.py`; see [requ
 | `prompt_cache_key`, `client_metadata`, `service_tier` | Optional cache key, string-to-string client metadata, and the DTO's enumerated service tiers |
 | `stream_options` | Only `reasoning_summary_delivery: sequential_cutoff` and boolean `include_obfuscation`, with the DTO's nullable optional fields |
 
-The existing request-body limit applies, including media and metadata: 65,536 bytes by default.
+The [request-body limit](#errors-and-operational-endpoints) includes history, media and metadata.
 Input and output item lists are bounded to 4096 items; function arguments and JSON-object schemas remain bounded to 64 KiB with the existing JSON-depth checks.
 Unknown fields or item/tool kinds, duplicate JSON keys and unsupported stateful controls are rejected rather than narrowed into an accepted request.
 This request subset does not accept `previous_response_id`, `conversation`, `background`, `store: true`, retrieval/cancellation APIs, WebSockets, realtime sessions or arbitrary hosted tools.
@@ -333,6 +333,8 @@ It is not a pre-execution approval guarantee for hosted tools or a general priva
 
 JSON responses retain native `object: response`, provider response ID/model, ordered `output` and terminal `status`, rather than Chat `choices` or a gateway-generated `chatcmpl-` identity.
 Known usage fields and cache/reasoning details are retained only when reported; partial objects stay partial, and unknown usage is `null`, never fabricated zero counts.
+In `usage.input_tokens_details.cache_write_tokens_details`, the supported `ttl_12h_tokens` and `ttl_30m_tokens` counts are preserved as reported and never used to infer or charge aggregate usage.
+When both counts and `cache_write_tokens` are non-null, the two counts must sum to that value; a partial breakdown may be smaller but may not exceed it.
 This preservation can be broader than a particular SDK's strict response types; it is not a promise that every native variant passes every SDK release's strict decoder.
 
 **Implemented response-only fields and token statistics.**
@@ -367,7 +369,7 @@ Response-root `headers`, `end_turn` and `usage_metadata` are unsupported and rej
 Unknown event-root keys/types, including the `response.headers` event, and unknown nested output/item/content/tool/reasoning-item fields remain rejected; reasoning output/encryption is not projected.
 Discarded administration/moderation/billing metadata reaches neither clients nor diagnostics, and downstream metadata-dependent policies cannot inspect it or rely on its presence.
 Clients receive only validated canonical objects and generated native events, never replayed raw upstream objects.
-For supported `response.output_text.delta` events only, optional string `obfuscation` transport padding at the event root is discarded and never replayed; downstream events do not preserve upstream size-obfuscation padding.
+For `response.output_text.delta` and `response.function_call_arguments.delta` events only, optional string `obfuscation` transport padding at the event root is discarded and never replayed; downstream events do not preserve upstream size-obfuscation padding.
 Requests, history, direct response DTOs and nested semantic schemas remain strict; this is not arbitrary `extra="allow"`, generic unknown-field dropping, full OpenAI protocol compatibility or verified full native-packet/live/Codex success.
 
 ### Opt in to native early text
@@ -490,6 +492,13 @@ An outer middleware propagating the denial does not replace that instance name.
 Authentication failures also include `WWW-Authenticate: Bearer`.
 
 Gateway7 does not queue or automatically retry requests.
+On `/chat`, `/v1/chat/completions` and `/v1/responses`, the per-request body limit defaults to 10 MiB (10,485,760 bytes); [lower configured limits](setup.md#configuration-and-http-contract) still apply.
+A body known to exceed that limit, including from its declared length or bytes observed during streaming, receives HTTP 413 with `body_too_large`.
+Before that overflow is known, the app can instead return HTTP 503 with `overloaded` if the shared ingress payload buffer has no capacity to accept the next allocation.
+Each app instance (worker) budgets 44 MiB for authenticated traffic and a separate 20 MiB for public and unauthenticated traffic, including overlapping copies made while assembling and replaying an admitted body.
+It is not a bound on process RSS or decoded request memory, and it does not replace independent request, event or response size limits.
+
+Ingress buffering and pipeline capacity are separate.
 When all pipeline slots are occupied, `overloaded` is returned before middleware or a provider call.
 The default limit is 64 active pipelines per process, shared by `/chat`, Chat Completions and Responses.
 

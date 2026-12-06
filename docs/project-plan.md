@@ -221,21 +221,66 @@ Carry forward [#272](https://github.com/iteam7/gateway7/issues/272) as a separat
 
 ### SPRINT-09
 
-Provisional goal: freeze the final repository and evidence set, deliver the seven-minute presentation, and record the team's reflection and disposition of outstanding requirements, threshold goals and usability findings.
+The Customer checks `UAT-01` to `UAT-03` on the deployed build, the team reports the quality plan results and settles the threshold goals the evidence supports, and `REL-09` records the sprint's close.
 
-- **Due:** 2026-11-28
-- **Sprint Backlog:** [SPRINT-09 milestone](https://github.com/iteam7/gateway7/milestone/7)
+- **Due:** 2026-11-29
+- **Sprint Backlog:** [the issues scheduled into SPRINT-09](https://github.com/iteam7/gateway7/milestone/7)
+- **Planned Velocity:** 0; the sprint carries tasks only, so no selected story adds points.
 
-The milestone has no selected issues.
-Use the Week 8 results, review, configuration evaluation and release evidence to select the final repository and presentation work.
-Prepare the repository before freezing the presentation's cited baseline, and use the actual sprint evidence in the reflection.
+The plan calls for three user acceptance tests defined before the review and run on the deployed build.
+The sprint's tasks cover the review, the UAT runs, the quality plan results, the threshold review, `REL-09`, the report, the retrospective and the AI usage.
+The open product candidates stay unscheduled: [US-07](https://github.com/iteam7/gateway7/issues/36) (3 SP), [US-08](https://github.com/iteam7/gateway7/issues/37) (5 SP) and [US-13](https://github.com/iteam7/gateway7/issues/141) (8 SP).
+A finding-driven fix stays conditional on actual triage, a linked story and acceptance criterion, and a regression check.
 
-The open, unscheduled product candidates already have runnable criteria and native estimates: [US-07](https://github.com/iteam7/gateway7/issues/36) (3 SP) verifies client access, [US-08](https://github.com/iteam7/gateway7/issues/37) (5 SP) verifies offline examples with supported-platform follow-up in [#77](https://github.com/iteam7/gateway7/issues/77), and [US-13](https://github.com/iteam7/gateway7/issues/141) (8 SP) depends on US-07 for developer identity.
-Reassess remaining scope against the current implementation before selection.
-Keep any finding-driven fix conditional on actual triage, a linked story and acceptance criterion, and a regression check.
-Leave estimates and allocation for newly identified work to actual refinement and planning.
+**30 November evidence checkpoint.** The contributor reported three successful real-request checks in a local recorded demonstration sent to the professor for review.
+The [UAT record](user-acceptance-tests.md) distinguishes those Team-reported results from university-VM execution and Customer acceptance.
+The local build's commit was not captured; recipient feedback was pending at that checkpoint.
+The [Week 9 report](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/README.md) records the execution differences and remaining evidence.
+**Actual Velocity:** 0; SPRINT-09 contained tasks only and no completed scheduled story points.
+
+The [release preparation](https://github.com/iteam7/gateway7/blob/a0a00a1f560650aa154b159771e83a9f456d0aa0/reports/week-09/release-preparation.md) records the historical upgrade preparation.
+REL-09 was published on 6 December, after the Sprint 9 deadline, on the verified main commit `95200caf17ff858ef79fd32a61bc50891f73716b`.
+Its exact revision is not established as the build used in the 30 November local UAT.
+The later Customer acknowledgement is recorded in the Sprint 10 demonstration report.
+Unfinished work remains open; its final unscheduling and milestone closure are separate closeout steps.
 
 #### REL-09
+
+- **Released:** [v0.5.0](https://github.com/iteam7/gateway7/releases/tag/v0.5.0) on 2026-12-06.
+- **Checked QRs:** None; no new Sprint 9 quality requirement test result was recorded. See the [Quality Requirement Testing Plan](#quality-requirement-testing-plan).
+- **Checked UATs:**
+  - [UAT-01](user-acceptance-tests.md#uat-01), SPRINT-09.
+  - [UAT-02](user-acceptance-tests.md#uat-02), SPRINT-09.
+  - [UAT-03](user-acceptance-tests.md#uat-03), SPRINT-09.
+
+The three UAT results are Team-reported local passes on 30 November, not verification of deployed v0.5.0.
+
+### SPRINT-10
+
+The Customer takes over the MVP on a tagged release, with its limitations, verification evidence and open issues documented for independent operation.
+
+- **Due:** 2026-12-06
+- **Sprint Backlog:** [the issues scheduled into SPRINT-10](https://github.com/iteam7/gateway7/milestone/8)
+- **Planned Velocity:** 0; the sprint schedules tasks only, with no selected story points.
+
+The contributor confirmed that the Customer positively acknowledged the 30 November recording and watched the final pitch and live product demonstration on 3 December.
+All three active UAT journeys were demonstrated, and the Customer asked questions and gave positive feedback.
+See the [Sprint 10 demonstration report](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/meeting-report.md).
+The exact pitch build, a formal UAT re-run on deployed REL-10 and explicit handoff acceptance remain unverified.
+No further Customer meeting is planned; see the [handoff deviation](https://github.com/iteam7/gateway7/blob/c9ac7b87346584b1d06dd1a052b61f6b95585538/reports/week-10/handoff-deviation.md#deviations).
+The final MVP release was published on 6 December 2026 after the pitch. It is not the build identified by the earlier demonstration.
+The final product source is frozen at the protected tag `v0.5.1`.
+The deployment of that exact build to the university VM has not been confirmed.
+
+**Actual Velocity:** 0; SPRINT-10 scheduled tasks only, with no completed scheduled story points. There is no later sprint. Unfinished work remains open in the product backlog; final unscheduling and tracker closure are separate closeout steps.
+
+#### REL-10
+
+- **Released:** [v0.5.1](https://github.com/iteam7/gateway7/releases/tag/v0.5.1) on 2026-12-06.
+- **Checked QRs:** None; no new Sprint 10 requirement-specific result was recorded in the quality plan. See the [Quality Requirement Testing Plan](#quality-requirement-testing-plan).
+- **Checked UATs:** None; all three journeys were demonstrated on 3 December, but a formal re-run on deployed v0.5.1 was not verified. See the [UAT record](user-acceptance-tests.md#the-tests).
+
+The protected final release identifies [commit 47784fb31b779a5dad4483394f4abd494e55bb4d](https://github.com/iteam7/gateway7/commit/47784fb31b779a5dad4483394f4abd494e55bb4d). The release candidate passed all seven CI workflows, including [Python checks](https://github.com/iteam7/gateway7/actions/runs/47665865401), [quality requirements](https://github.com/iteam7/gateway7/actions/runs/47665865430), and [installed plugin authoring](https://github.com/iteam7/gateway7/actions/runs/47665865361). These automated checks do not substitute for a customer acceptance test or VM deployment.
 
 ## Quality Requirement Testing Plan
 

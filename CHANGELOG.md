@@ -5,8 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-06
+
+### Changed
+
+- Publish the final Gateway7 package as version 0.5.1. Product behavior and dependencies are unchanged from 0.5.0.
+
+## [0.5.0] - 2026-12-06
+
 ### Added
 
+- An operator plugin workspace for editing, previewing and explicitly activating draft chains, with optional local-model suggestions and editable synthetic cases.
 - Password sign-in for administrator-created operator accounts, durable revocable browser sessions, a seven-day remembered-login option and a task-focused administration sidebar.
 - No-code literal guard/redaction and email/phone masking policies with bounded plain-text preview and live global or per-client assignments that retain the configured middleware baseline.
 - Named expiring application keys and administrator/viewer operator credentials, searchable user metadata and defaults, revision-checked edits and attributable audit history.
@@ -16,27 +25,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Readiness/database and exporter delivery metrics, Responses-aware Grafana panels and operational Prometheus alert rules.
 - Project-aware plugin scaffolding with request-guard and two-way-redactor starters, a public typed text-policy helper, local agent contracts, editable unit tests and generated Ruff/strict mypy configuration.
 - Schema-2 synthetic fixtures for Chat, typed tools, native Responses and eligible early streams, with per-profile evidence, source-aware inspection and safe actionable diagnostics.
-- One-command loopback plugin development with owned synthetic HTTP services, scrubbed credentials, automatic ports and cross-platform cleanup; installed-wheel authoring checks cover Linux and Windows on Python 3.11–3.13.
+- One-command loopback plugin development with owned synthetic HTTP services, scrubbed credentials, automatic ports and cross-platform cleanup.
 - Opt-in durable user administration in the operator console: create, edit, suspend and delete accounts, issue or revoke one-time client tokens, and apply model access, limits and additional middleware without restarting.
 - PostgreSQL-backed administration through a health-checked Compose service and durable volume, with explicit local SQLite storage retained as an alternative.
+- An opt-in OpenCode V2 Responses profile and [local managed PostgreSQL workflow](docs/setup.md#local-managed-postgresql-and-opencode).
 
 ### Changed
 
-- Run the Python checks and installed-wheel smoke tests on both Ubuntu and Windows.
+- Raise the default Gateway7 request-body cap to 10 MiB and bound the shared ingress payload buffer to 64 MiB per worker; explicitly configured lower body caps still apply.
 - Managed writes now require the current `If-Match` revision, and new usage reports use precise UTC `[start, end)` intervals; historical daily totals retain their original precision.
 - Prometheus token totals preserve independently known input and output counts when the other direction is unavailable.
-- Prepare the next development build as `0.5.0.dev0`; middleware API 2 and provider transport API 1 remain unchanged.
+- **Breaking plugin-authoring change:** Project manifests now require schema 1 under `[tool.gateway7.plugin]`, and synthetic fixtures now require schema 2.
+  Generate a fresh starter and port reviewed policies and cases to the declared profiles before testing or serving them.
+  The middleware API stays at version 2 and the provider transport API stays at version 1.
 
 ### Fixed
 
+- Accept native Responses function-call delta padding and cache-write token details without replaying padding or changing token accounting.
+- Generate draft test cases for the selected plugin and select its request or response phase for preview.
 - Keep early Chat responses bound to the selected model while live provider defaults change.
 - Release unused durable budget reservations when cancellation occurs before an upstream call.
 - Preserve the replacement credential and authenticated session when an operator rotates their own key.
 
-### Breaking changes
+### Removed
 
-- Plugin authoring now requires `[tool.gateway7.plugin]` manifest schema 1 and fixture schema 2; the earlier `plugin test --config ... --fixtures ...` options and schema-1 fixtures are unsupported.
-  Regenerate a starter and port reviewed policy/cases to the declared profiles before testing or development serving.
+- Remove support for schema 1 synthetic fixtures and the old `plugin test --config ... --fixtures ...` flags.
 
 ## [0.4.0] - 2026-11-14
 
@@ -165,7 +178,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The one-command demonstration's plugin-installation check now passes on Windows, where it compared backslash paths with POSIX paths.
 - The documented test command no longer errors on Windows, where one case's generated test ID exceeded the environment-variable size limit.
 
-[Unreleased]: https://github.com/iteam7/gateway7/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/iteam7/gateway7/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/iteam7/gateway7/tree/v0.5.1
+[0.5.0]: https://github.com/iteam7/gateway7/tree/v0.5.0
 [0.4.0]: https://github.com/iteam7/gateway7/releases/tag/v0.4.0
 [0.3.0]: https://github.com/iteam7/gateway7/releases/tag/v0.3.0
 [0.2.0]: https://github.com/iteam7/gateway7/releases/tag/v0.2.0

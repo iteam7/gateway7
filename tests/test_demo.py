@@ -5,7 +5,9 @@ import pytest
 
 from demo.fault_tolerance import run as fault_tolerance
 from demo.run import SYNTHETIC_KEY, _failure_diagnosis, _trace_events
-from demo.upstream import ANSWER, MAX_BODY_BYTES, USAGE, app
+from demo.upstream import ANSWER, USAGE, app
+from gateway7.config import MAX_REQUEST_BODY_BYTES
+from gateway7.demo import app as packaged_app
 
 
 KEY = "gateway7-synthetic-fixture-test"
@@ -30,11 +32,33 @@ def test_fake_rejects_oversized_or_invalid_body_without_retaining_it(monkeypatch
     monkeypatch.setenv("DEMO_PROVIDER_KEY", KEY)
     with TestClient(app) as client:
         headers = {"authorization": "Bearer " + KEY}
-        assert client.post("/chat", content=b"x" * (MAX_BODY_BYTES + 1), headers=headers).status_code == 413
+        oversized = b"x" * (MAX_REQUEST_BODY_BYTES + 1)
+        assert client.post("/chat", content=oversized, headers=headers).status_code == 413
         result = client.post("/chat", content=KEY, headers=headers)
         assert result.status_code == 400
         assert KEY not in result.text
         assert client.get("/requests").json() == {"requests": []}
+
+
+@pytest.mark.parametrize("fixture", [app, packaged_app])
+def test_demo_fixtures_accept_the_request_boundary_without_retaining_large_inputs(
+    monkeypatch, fixture
+):
+    monkeypatch.setenv("DEMO_PROVIDER_KEY", KEY)
+    monkeypatch.setenv("GATEWAY7_DEMO_KEY", KEY)
+    payload = b'{"messages":[{"role":"user","content":"synthetic ping"}]}'
+    padding = b" " * (MAX_REQUEST_BODY_BYTES - len(payload))
+    headers = {"authorization": "Bearer " + KEY}
+    with TestClient(fixture) as client:
+        assert client.post("/chat", content=iter([payload, padding]), headers=headers).status_code == 200
+        assert (
+            client.post("/chat", content=iter([payload, padding, b" "]), headers=headers).status_code
+            == 413
+        )
+        if fixture is app:
+            assert client.get("/requests").json() == {
+                "requests": [{"body": None, "key_accepted": True}]
+            }
 
 
 @pytest.mark.parametrize("key", [None, "not-an-explicit-synthetic-key"])

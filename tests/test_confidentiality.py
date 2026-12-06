@@ -22,6 +22,7 @@ WRONG_TOKEN = "gateway7-synthetic-qr03-wrong-token"
 
 def test_allowed_denied_and_failing_requests_expose_no_secret_or_message(tmp_path):
     reference = yaml.safe_load((ROOT / "config" / "reference.yaml").read_text(encoding="utf-8"))
+    reference["limits"]["max_body_bytes"] = 64 * 1024
     upstream_port = _free_port()
     upstream_url = f"http://127.0.0.1:{upstream_port}"
     reference["provider"]["base_url"] = upstream_url

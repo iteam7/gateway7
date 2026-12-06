@@ -70,7 +70,7 @@ def main() -> int:
         chat("/v1/chat/completions", token, model="qr03-forbidden-model") == 403,
         chat("/chat", token, prefix="BLOCK-ME-TEST ") == 403,
         chat("/chat", token, role="tool") == 422,
-        chat("/chat", token, padding=70_000) == 413,
+        chat("/chat", token, padding=10 * 1024 * 1024) == 413,
     ]
     with urllib.request.urlopen(gateway + "/metrics", timeout=15) as response:
         metrics = response.read().decode("utf-8", "replace")

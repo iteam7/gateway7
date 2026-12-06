@@ -21,7 +21,7 @@ import httpx
 from starlette.responses import JSONResponse, Response
 import uvicorn
 
-from gateway7.config import GatewayConfig, ProviderConfig, load_config
+from gateway7.config import MAX_REQUEST_BODY_BYTES, GatewayConfig, ProviderConfig, load_config
 from gateway7.plugin_project import PluginProject, load_project, validate_project_config
 from gateway7._project_source import project_source_imports
 from gateway7.providers import HTTPProvider
@@ -95,9 +95,11 @@ def _synthetic_provider() -> FastAPI:
         expected = ("Bearer " + os.environ["GATEWAY7_DEV_PROVIDER_TOKEN"]).encode()
         if not hmac.compare_digest(request.headers.get("authorization", "").encode(), expected):
             raise ValueError("Synthetic authorization failed")
-        raw = await request.body()
-        if len(raw) > 1048576:
-            raise ValueError("Synthetic request too large")
+        raw = bytearray()
+        async for chunk in request.stream():
+            if len(raw) + len(chunk) > MAX_REQUEST_BODY_BYTES:
+                raise ValueError("Synthetic request too large")
+            raw.extend(chunk)
         return json.loads(raw)
 
     @upstream.post("/v1/chat/completions")

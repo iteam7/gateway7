@@ -30,6 +30,8 @@ from gateway7.responses_models import (
     ResponsesRequest,
     ResponsesResponse,
 )
+from test_responses_provider import native_events as upstream_events
+from test_responses_provider import sse as upstream_sse
 
 TOKEN = "gateway7-synthetic-responses-client"
 PROVIDER_KEY = "gateway7-synthetic-responses-provider"
@@ -754,6 +756,100 @@ def test_http_provider_uses_native_path_pinned_model_and_no_gateway_consent_head
     assert response.status_code == 200, response.text
     assert response.json()["model"] == SOURCE_MODEL and response.json()["usage"] == USAGE
     assert len(attempts) == 1 and provider._client.is_closed
+
+
+@pytest.mark.parametrize("blocked", [False, True])
+def test_native_http_tool_turn_accepts_upstream_padding_and_cache_write_details(
+    responses_app, blocked
+):
+    padding = "SYNTHETIC_TRANSPORT_PADDING"
+    forbidden = "SYNTHETIC_PRIVATE_ARGUMENT"
+    arguments = json.dumps({"path": forbidden if blocked else "fixture.txt"})
+    call = function_call(arguments=arguments)
+    usage = deepcopy(USAGE)
+    usage["input_tokens_details"]["cache_write_tokens_details"] = {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1,
+    }
+    details_only = {"input_tokens_details": {"cache_write_tokens_details": {"ttl_30m_tokens": 1}}}
+    follow_up = message("After tool result")
+    attempts = []
+
+    def handle(wire):
+        assert wire.url.path == PATH
+        payload = json.loads(wire.content)
+        assert payload["stream"] is True and payload["tools"] == [FUNCTION]
+        attempts.append(payload)
+        if len(attempts) == 1:
+            final = native_response(call, tools=[FUNCTION]).wire_dict()
+            final["usage"] = usage
+        else:
+            final = native_response(follow_up, id="resp_follow_up", tools=[FUNCTION]).wire_dict()
+            final["usage"] = details_only
+        events = upstream_events(final)
+        for event in events:
+            if event["type"] in (
+                "response.function_call_arguments.delta",
+                "response.output_text.delta",
+            ):
+                event["obfuscation"] = padding
+        return httpx.Response(
+            200, content=upstream_sse(events), headers={"content-type": "text/event-stream"}
+        )
+
+    provider = build_provider(
+        ProviderConfig(kind="openai", model=MODEL),
+        PROVIDER_KEY,
+        transport=httpx.MockTransport(handle),
+    )
+    app, _ = responses_app(
+        provider,
+        plugins={"guard": policy(forbidden)},
+        middleware=["guard"],
+    )
+    body = {**BODY, "stream": True, "tools": [FUNCTION]}
+    with TestClient(app) as client:
+        first = client.post(PATH, headers=HEADERS, json=body)
+        assert "obfuscation" not in first.text and padding not in first.text
+        if blocked:
+            assert_error(first, 403, "policy_denied", middleware="guard")
+            assert len(attempts) == 1
+            return
+
+        events = native_events(first)
+        checked = events[-1]["response"]
+        assert checked["output"] == [call] and checked["usage"] == usage
+        assert (
+            "".join(
+                event["delta"]
+                for event in events
+                if event["type"] == "response.function_call_arguments.delta"
+            )
+            == arguments
+        )
+
+        emitted_call = checked["output"][0]
+        history = [
+            *BODY["input"],
+            emitted_call,
+            {
+                "type": "function_call_output",
+                "call_id": emitted_call["call_id"],
+                "output": "Synthetic result",
+            },
+        ]
+        second = client.post(PATH, headers=HEADERS, json={**body, "input": history})
+        assert "obfuscation" not in second.text and padding not in second.text
+        checked = native_events(second)[-1]["response"]
+        assert checked["output"] == [follow_up] and checked["usage"] == details_only
+        assert len(attempts) == 2 and attempts[1]["input"] == history
+
+        accounting = app.state.usage_ledger.snapshot()["clients"]["synthetic"]
+        assert accounting["provider_attempts"] == 2
+        assert accounting["known_input_tokens"] == USAGE["input_tokens"]
+        assert accounting["known_output_tokens"] == USAGE["output_tokens"]
+        assert accounting["input_usage_unknown_attempts"] == 1
+        assert accounting["output_usage_unknown_attempts"] == 1
 
 
 @pytest.mark.parametrize("stream", [False, True])
