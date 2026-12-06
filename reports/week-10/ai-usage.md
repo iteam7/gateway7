@@ -127,3 +127,15 @@ TODO
   The generated lock and final product checks remain pending; no hand-edited lock was committed.
 - Boundary: The final tag, final release publication and university-VM deployment were not established by this preparation.
 - Team assessment: TODO
+
+## 2026-12-06 — Regenerate the final release lock in CI
+
+- Tool: ChatGPT with the GitHub connector, GitHub Actions and the member's local uv CLI.
+- Work: The member's online lock regeneration repeatedly timed out at PyPI; offline resolution lacked cached package metadata.
+  Created an isolated, read-only-permission Actions workflow on a temporary branch to run the pinned uv version against the release candidate.
+- Verification: [The generation run](https://github.com/iteam7/gateway7/actions/runs/47664787503) passed both `uv lock` and `uv lock --check`, resolved 61 packages, and asserted that the generated lock differs only in the root package version.
+  Applied the generated diff to the release branch after matching the old and new Git blob identifiers.
+  [PR #394](https://github.com/iteam7/gateway7/pull/394) contains the package metadata and generated lock, not the temporary workflow.
+- What worked: GitHub's runner resolved the unchanged dependency set when the member's local network and cache could not.
+- Boundary: The final release and deployment still need their own verification.
+- Team assessment: TODO
