@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
 ### Added
 
 - An operator plugin workspace for editing, previewing and explicitly activating draft chains, with optional local-model suggestions and editable synthetic cases.
@@ -170,7 +172,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The one-command demonstration's plugin-installation check now passes on Windows, where it compared backslash paths with POSIX paths.
 - The documented test command no longer errors on Windows, where one case's generated test ID exceeded the environment-variable size limit.
 
-[Unreleased]: https://github.com/iteam7/gateway7/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/iteam7/gateway7/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/iteam7/gateway7/tree/v0.5.0
 [0.4.0]: https://github.com/iteam7/gateway7/releases/tag/v0.4.0
 [0.3.0]: https://github.com/iteam7/gateway7/releases/tag/v0.3.0
 [0.2.0]: https://github.com/iteam7/gateway7/releases/tag/v0.2.0
